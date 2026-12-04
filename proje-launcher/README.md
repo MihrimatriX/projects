@@ -15,6 +15,13 @@ Bu monorepodaki uygulamaları ekran görüntülü kartlarla listeleyen, arayıp 
 - Durum çubuğunda çalışan uygulamalar ve araç zinciri denetimi
 - Windows açık/koyu temasını ve vurgu rengini izleyen Fluent görünüm
 
+## İki mod
+
+- **Geliştirici modu:** Repo içinden açıldığında (yukarı doğru `launcher.ps1` bulunursa) projeleri klasörlerden okur. Kaynaktan çalıştırma, exe üretme ve test eylemleri bu moddadır.
+- **Mağaza modu:** `DevProjectsLauncher-win-Setup.exe` ile kurulduğunda repo yoktur. Uygulama listesi GitHub Releases'teki `catalog.json` dosyasından gelir. Uygulamalar `%LOCALAPPDATA%\DevProjects\apps\` altına indirilir (SHA-256 doğrulamalı), güncellenir ve kaldırılır. Liste ağ yokken son önbellekten açılır. Başlatıcı kendi güncellemesini Velopack ile indirir ve durum çubuğunda "yeniden başlat" düğmesi gösterir.
+
+Ortam değişkenleri: `DEVPROJECTS_MODE=store` (repo içinde mağaza modunu zorlar), `DEVPROJECTS_CATALOG_URL` (katalog adresi ya da yerel dosya).
+
 ## Çalıştırma
 
 ```powershell
@@ -40,4 +47,4 @@ Bu proje exe'yi `dist\` yerine repo köküne yazar; kök `launcher.ps1 -Wpf` onu
 
 ## Veri
 
-Favoriler ve son kullanılanlar `%LOCALAPPDATA%\DevProjects\state.json` içinde tutulur (`DEVPROJECTS_STATE_DIR` ile değiştirilebilir). Ağ erişimi yoktur.
+Favoriler ve son kullanılanlar `%LOCALAPPDATA%\DevProjects\state.json` içinde tutulur (`DEVPROJECTS_STATE_DIR` ile değiştirilebilir). Geliştirici modunda ağ erişimi yoktur. Mağaza modunda yalnızca katalog, ekran görüntüleri, uygulama paketleri ve launcher güncellemesi için GitHub'a bağlanır.

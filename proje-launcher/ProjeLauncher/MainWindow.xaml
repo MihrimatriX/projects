@@ -263,9 +263,9 @@
                                     AutomationProperties.Name="Exe filtresi">
                             <RadioButton Content="Hepsi" GroupName="Exe" Margin="0,0,4,0" MinWidth="0" AutomationProperties.AutomationId="ExeAll"
                                          IsChecked="{Binding ExeFilter, Converter={StaticResource EnumEquals}, ConverterParameter=All}" />
-                            <RadioButton Content="Exe var" GroupName="Exe" Margin="0,0,4,0" MinWidth="0" AutomationProperties.AutomationId="ExeHas"
+                            <RadioButton Content="{Binding HasExeLabel}" GroupName="Exe" Margin="0,0,4,0" MinWidth="0" AutomationProperties.AutomationId="ExeHas"
                                          IsChecked="{Binding ExeFilter, Converter={StaticResource EnumEquals}, ConverterParameter=HasExe}" />
-                            <RadioButton Content="Exe yok" GroupName="Exe" MinWidth="0" AutomationProperties.AutomationId="ExeNo"
+                            <RadioButton Content="{Binding NoExeLabel}" GroupName="Exe" MinWidth="0" AutomationProperties.AutomationId="ExeNo"
                                          IsChecked="{Binding ExeFilter, Converter={StaticResource EnumEquals}, ConverterParameter=NoExe}" />
                         </StackPanel>
                     </Grid>
@@ -365,14 +365,25 @@
                             <Button Style="{DynamicResource AccentButtonStyle}" Content="Aç" Tag="&#xE768;" ContentTemplate="{StaticResource IconText}"
                                     Margin="0,0,8,8" Padding="16,6" IsEnabled="{Binding CanLaunch}"
                                     Command="{Binding DataContext.OpenCommand, ElementName=Root}"
-                                    AutomationProperties.AutomationId="OpenButton" ToolTip="Exe varsa exe'yi, yoksa kaynaktan çalıştırır (Ctrl+Enter)" />
+                                    AutomationProperties.AutomationId="OpenButton" ToolTip="Exe varsa exe'yi açar; yoksa kaynaktan çalıştırır ya da indirip açar (Ctrl+Enter)" />
+                            <Button Style="{StaticResource ActionButton}" Content="Güncelle" Tag="&#xE896;"
+                                    Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding CanInstall}"
+                                    Command="{Binding DataContext.InstallCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                    AutomationProperties.AutomationId="UpdateButton" />
+                            <Button Style="{StaticResource ActionButton}" Content="Kaldır" Tag="&#xE74D;"
+                                    Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}"
+                                    Command="{Binding DataContext.UninstallCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                    AutomationProperties.AutomationId="UninstallButton" ToolTip="Uygulamayı bu bilgisayardan siler (ayarları ve verileri kalır)" />
                             <Button Style="{StaticResource ActionButton}" Content="Kaynaktan çalıştır" Tag="&#xE943;" IsEnabled="{Binding HasRunScript}"
+                                    Visibility="{Binding DataContext.IsStoreMode, ElementName=Root, Converter={StaticResource NullToVis}, ConverterParameter=invert}"
                                     Command="{Binding DataContext.RunSourceCommand, ElementName=Root}"
                                     AutomationProperties.AutomationId="SourceButton" ToolTip="launcher.ps1 -Exec (yeni konsol)" />
                             <Button Style="{StaticResource ActionButton}" Content="Exe üret" Tag="&#xE7B8;" IsEnabled="{Binding HasPublish}"
+                                    Visibility="{Binding DataContext.IsStoreMode, ElementName=Root, Converter={StaticResource NullToVis}, ConverterParameter=invert}"
                                     Command="{Binding DataContext.PublishCommand, ElementName=Root}"
                                     AutomationProperties.AutomationId="PublishButton" ToolTip="launcher.ps1 -Publish (yeni konsol)" />
                             <Button Style="{StaticResource ActionButton}" Content="Testleri çalıştır" Tag="&#xE9D5;" IsEnabled="{Binding HasRunScript}"
+                                    Visibility="{Binding DataContext.IsStoreMode, ElementName=Root, Converter={StaticResource NullToVis}, ConverterParameter=invert}"
                                     Command="{Binding DataContext.RunTestsCommand, ElementName=Root}"
                                     AutomationProperties.AutomationId="TestsButton" ToolTip="run.ps1 -Check (yeni konsol)" />
                             <Button Style="{StaticResource ActionButton}" Content="Klasörü aç" Tag="&#xE838;"
@@ -513,14 +524,18 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Muted}" VerticalAlignment="Center"
                        AutomationProperties.AutomationId="StatusText" AutomationProperties.LiveSetting="Polite" />
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="16,0" VerticalAlignment="Center">
+            <Button Grid.Column="1" Style="{DynamicResource AccentButtonStyle}" Padding="10,2" Margin="16,0,0,0" VerticalAlignment="Center"
+                    Content="{Binding UpdateText}" Command="{Binding ApplyLauncherUpdateCommand}"
+                    Visibility="{Binding UpdateText, Converter={StaticResource NullToVis}}" AutomationProperties.AutomationId="LauncherUpdateButton" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0" VerticalAlignment="Center">
                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE768;" FontSize="12" Margin="0,0,6,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 <TextBlock Text="{Binding RunningText}" Style="{StaticResource Muted}" AutomationProperties.AutomationId="RunningText" />
             </StackPanel>
-            <ItemsControl Grid.Column="2" ItemsSource="{Binding Toolchains}" VerticalAlignment="Center"
+            <ItemsControl Grid.Column="3" ItemsSource="{Binding Toolchains}" VerticalAlignment="Center"
                           AutomationProperties.AutomationId="Toolchains" AutomationProperties.Name="Araç zinciri">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>

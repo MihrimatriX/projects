@@ -9,6 +9,7 @@
         <helpers:NullToVisibilityConverter x:Key="NullToVis" />
         <helpers:EnumEqualsConverter x:Key="EnumEquals" />
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <helpers:NotConverter x:Key="Not" />
 
         <!-- Segoe Fluent Icons (Windows 11) / MDL2 (Windows 10) simgeleri -->
         <Style x:Key="Glyph" TargetType="TextBlock">

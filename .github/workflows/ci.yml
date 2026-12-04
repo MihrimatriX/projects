@@ -1,0 +1,28 @@
+# Launcher birim testleri ve katalog betiği denetimi (arayüz testleri pencere açtığı için hariç).
+name: CI
+
+on:
+  pull_request:
+    paths:
+      - proje-launcher/**
+      - tools/**
+      - "*/assets/manifest.json"
+      - .github/workflows/**
+  workflow_dispatch:
+
+jobs:
+  launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Katalog betiği
+        run: node tools/catalog.mjs matrix
+      - name: Birim testleri
+        working-directory: proje-launcher
+        run: dotnet test --project ProjeLauncher.Tests/ProjeLauncher.Tests.csproj -c Release --filter-not-trait "Category=UI"

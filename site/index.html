@@ -132,7 +132,8 @@
   <h1><span id="count">41</span> küçük, yerel ve sade uygulama.</h1>
   <p class="lead">Windows odaklı masaüstü ve web araçları. Her klasör bağımsız bir proje; uygulamalar verilerini bilgisayarda tutar ve tek komutla çalışır.</p>
   <div class="actions">
-    <a class="btn primary" id="gh" href="https://github.com/MihrimatriX/projects">GitHub'da incele</a>
+    <a class="btn primary" id="dl" href="https://github.com/MihrimatriX/projects/releases/latest/download/DevProjectsLauncher-win-Setup.exe">Windows için indir</a>
+    <a class="btn" id="gh" href="https://github.com/MihrimatriX/projects">GitHub'da incele</a>
     <a class="btn" href="#calistirma">Nasıl çalıştırılır</a>
   </div>
   <div class="stats" id="stats"></div>
@@ -153,7 +154,8 @@
 <section class="run" id="calistirma">
   <div class="wrap">
     <h2>Çalıştırma</h2>
-    <p class="lead" style="margin:0">Repoyu klonlayın; başlatıcı eksik araçları <code>winget</code> ile kurmayı önerir.</p>
+    <p class="lead" style="margin:0"><b>Kullanmak için:</b> <a id="dl2" href="https://github.com/MihrimatriX/projects/releases/latest/download/DevProjectsLauncher-win-Setup.exe">DevProjectsLauncher-win-Setup.exe</a> dosyasını indirip çalıştırın. Başlatıcı kurulur, kendini günceller; istediğiniz uygulamayı tek tıkla indirip açar. Geliştirici araçları gerekmez.</p>
+    <p class="lead" style="margin:12px 0 0"><b>Geliştirmek için:</b> repoyu klonlayın; başlatıcı eksik araçları <code>winget</code> ile kurmayı önerir.</p>
     <div class="run-grid">
 <pre><span class="c"># grafik başlatıcı</span>
 .\DevProjects.exe
@@ -285,6 +287,7 @@ fetch('projects.json').then(r => r.json()).then(d => {
   $('count').textContent = d.projects.length;
   $('repo').textContent = d.repo.replace('/', ' / ');
   $('gh').href = `https://github.com/${d.repo}`;
+  $('dl').href = $('dl2').href = `https://github.com/${d.repo}/releases/latest/download/DevProjectsLauncher-win-Setup.exe`;
   $('foot').textContent = `${d.repo} · ${d.projects.length} proje`;
   $('stats').innerHTML = Object.entries(stacks).sort((a, b) => b[1] - a[1]).map(([s, n]) => `<span><b>${n}</b> ${esc(s)}</span>`).join('');
   chips();

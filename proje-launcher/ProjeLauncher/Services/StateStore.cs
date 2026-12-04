@@ -20,7 +20,7 @@ public sealed class StateStore(string? dir = null)
 
     public string FilePath { get; } = Path.Combine(dir ?? DefaultDir(), "state.json");
 
-    private static string DefaultDir() =>
+    internal static string DefaultDir() =>
         Environment.GetEnvironmentVariable("DEVPROJECTS_STATE_DIR") is { Length: > 0 } env ? env
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DevProjects");
 

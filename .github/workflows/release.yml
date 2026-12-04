@@ -1,0 +1,166 @@
+# Uygulamaları Windows'ta derler, zip'ler ve tek bir GitHub Release'e koyar:
+#   - DevProjectsLauncher-win-Setup.exe (Velopack; kullanıcının indirdiği tek dosya)
+#   - <klasor>-<surum>-win-x64.zip (launcher bunları isteğe bağlı indirir)
+#   - catalog.json                 (launcher'ın okuduğu uygulama listesi)
+# Seçilen projeler derlenir; derlenmeyenler önceki sürümdeki paketlerini korur.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      projects:
+        description: "Derlenecek klasörler (virgülle) ya da 'all'"
+        default: all
+        required: true
+      prerelease:
+        description: "Ön sürüm olarak yayınla"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: m
+        env:
+          ONLY: ${{ inputs.projects }}
+        run: echo "matrix=$(node tools/catalog.mjs matrix --only "$ONLY")" >> "$GITHUB_OUTPUT"
+      - id: v
+        # Launcher sürümü: manifest'teki major.minor + çalıştırma numarası (Velopack artan sürüm ister).
+        run: |
+          mm=$(node -p "require('./proje-launcher/assets/manifest.json').version.split('.').slice(0,2).join('.')")
+          echo "version=${mm}.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: ${{ fromJson(needs.plan.outputs.matrix).include[0] != null }}
+    name: ${{ matrix.id }}
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - if: matrix.stack == 'dotnet'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - if: matrix.stack == 'flutter'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - if: matrix.stack == 'flutter'
+        name: Windows Geliştirici Modu (Flutter eklentileri symlink ister)
+        run: reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1
+
+      - if: matrix.stack == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: publish.ps1
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${{ matrix.id }}\publish.ps1"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Zip + sha256
+        run: node tools/catalog.mjs package ${{ matrix.id }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.id }}
+          path: dist/_release/
+          retention-days: 3
+          compression-level: 0
+
+  release:
+    needs: [plan, build]
+    # Bazı uygulamalar başarısız olsa da yayınla: onlar önceki paketlerini korur.
+    if: ${{ always() && needs.plan.result == 'success' }}
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: app-*
+          path: dist/_release
+          merge-multiple: true
+
+      - name: Launcher derle (Velopack için klasör çıktısı)
+        run: >
+          dotnet publish proje-launcher/ProjeLauncher/ProjeLauncher.csproj -c Release -r win-x64 --self-contained true
+          -p:Version=${{ env.VERSION }} -p:DebugType=none -o publish/launcher
+
+      # packId bilerek "DevProjects" degil: Velopack %LOCALAPPDATA%\<packId>\ klasorunu yonetir (kaldirirken siler),
+      # kullanicinin favorileri ve indirdigi uygulamalar ise %LOCALAPPDATA%\DevProjects\ altinda kalir.
+      - name: Velopack paketi
+        shell: bash
+        run: |
+          dotnet tool install -g vpk --version 1.2.161
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          vpk download github --repoUrl "https://github.com/${{ github.repository }}" --token "$GH_TOKEN" -o Releases || true
+          vpk pack --packId DevProjectsLauncher --packVersion "$VERSION" --packDir publish/launcher --mainExe DevProjects.exe \
+            --packTitle "DEV Projects" --packAuthors "MihrimatriX" -o Releases
+
+      - name: catalog.json
+        shell: bash
+        run: |
+          mkdir -p dist/_release
+          gh release download --repo "${{ github.repository }}" --pattern catalog.json --output prev-catalog.json 2>/dev/null || echo "Önceki katalog yok"
+          node tools/catalog.mjs merge --entries dist/_release --previous prev-catalog.json --tag "v$VERSION" --out dist/catalog.json
+
+      - name: Yayınla
+        shell: bash
+        run: |
+          pre=""; [ "${{ inputs.prerelease }}" = "true" ] && pre="--pre"
+          vpk upload github --repoUrl "https://github.com/${{ github.repository }}" --token "$GH_TOKEN" -o Releases \
+            --publish $pre --releaseName "DEV Projects $VERSION" --tag "v$VERSION" --targetCommitish "${{ github.sha }}"
+          shopt -s nullglob
+          gh release upload "v$VERSION" --repo "${{ github.repository }}" --clobber dist/catalog.json dist/_release/*.zip
+
+      - name: Özet
+        shell: bash
+        run: |
+          {
+            echo "## DEV Projects $VERSION"
+            echo "İndirme: https://github.com/${{ github.repository }}/releases/latest/download/DevProjectsLauncher-win-Setup.exe"
+            echo
+            echo "| Uygulama | Paket |"; echo "|---|---|"
+            node -e "const c=require('./dist/catalog.json');for(const a of c.apps)console.log('| '+a.name+' | '+(a.download?(a.download.url.includes('/v$VERSION/')?'yeni '+a.download.version:'önceki '+a.download.version):'yok')+' |')"
+          } >> "$GITHUB_STEP_SUMMARY"
