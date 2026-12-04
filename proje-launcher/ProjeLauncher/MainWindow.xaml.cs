@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         SearchBox.Focus();
         await Vm.RefreshAsync();
         _runningTimer.Start();
+        _ = Vm.CheckForLauncherUpdateAsync();
         await Vm.CheckToolchainsAsync();
     }
 

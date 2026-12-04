@@ -30,6 +30,7 @@ public sealed partial class ScreenshotItem(string path) : ObservableObject
 public sealed partial class MainViewModel : ObservableObject
 {
     private readonly StateStore _store;
+    private readonly AppStore _appStore;
     private readonly Action<ProcessStartInfo> _start;
     private LauncherState _state;
     private List<ProjectEntry> _all = [];
@@ -52,6 +53,14 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _resultText = "";
     [ObservableProperty] private string _runningText = "";
     [ObservableProperty] private bool _isLoading;
+    /// <summary>Repo koku yoksa (son kullanici kurulumu) uygulamalar katalogdan indirilir.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasExeLabel), nameof(NoExeLabel))]
+    private bool _isStoreMode;
+    public string HasExeLabel => IsStoreMode ? "Yüklü" : "Exe var";
+    public string NoExeLabel => IsStoreMode ? "Yüklü değil" : "Exe yok";
+    /// <summary>Launcher guncellemesi indirildiyse durum cubugunda gosterilir.</summary>
+    [ObservableProperty] private string? _updateText;
 
     /// <summary>Kart kucuk resmi cozme genisligi (pencere DPI'sina gore ayarlanir).</summary>
     public int ThumbWidth { get; set; } = 400;
@@ -61,9 +70,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     public MainViewModel() : this(null, null) { }
 
-    public MainViewModel(StateStore? store, Action<ProcessStartInfo>? start)
+    public MainViewModel(StateStore? store, Action<ProcessStartInfo>? start, AppStore? appStore = null)
     {
         _store = store ?? new StateStore();
+        _appStore = appStore ?? new AppStore();
         _start = start ?? ProjectLaunchService.Start;
         _state = _store.Load();
     }
@@ -89,9 +99,20 @@ public sealed partial class MainViewModel : ObservableObject
         IsLoading = true;
         try
         {
-            var root = RepoRoot.Find();
-            var list = await Task.Run(() => ProjectCatalogService.Load(root));
-            _root = root;
+            var root = FindRepoRoot();
+            IReadOnlyList<ProjectEntry> list;
+            var fromCache = false;
+            if (root is not null)
+            {
+                list = await Task.Run(() => ProjectCatalogService.Load(root));
+            }
+            else
+            {
+                (var catalog, fromCache) = await _appStore.LoadCatalogAsync();
+                list = await Task.Run(() => _appStore.ToEntries(catalog));
+            }
+            IsStoreMode = root is null;
+            _root = root ?? _appStore.AppsDir;
             var favs = _state.Favorites.ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var p in list) p.IsFavorite = favs.Contains(p.Folder);
 
@@ -102,7 +123,9 @@ public sealed partial class MainViewModel : ObservableObject
             ApplyFilter();
             SelectedProject = Projects.FirstOrDefault(p => p.Folder == selected);
             if (detail is not null) DetailProject = _all.FirstOrDefault(p => p.Folder == detail);
-            StatusMessage = $"{_all.Count} proje yüklendi";
+            StatusMessage = IsStoreMode
+                ? $"{_all.Count} uygulama, {_all.Count(p => p.IsInstalled)} yüklü" + (fromCache ? " (çevrimdışı liste)" : "")
+                : $"{_all.Count} proje yüklendi";
             _ = LoadThumbnailsAsync(list);
             _ = UpdateRunningAsync();
         }
@@ -116,20 +139,33 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// DEVPROJECTS_MODE=store repo icinde de magaza modunu zorlar (deneme icin).
+    /// Repo koku bulunamazsa magaza moduna gecilir: kullanici launcher'i Setup.exe ile kurmustur.
+    /// </summary>
+    private static string? FindRepoRoot()
+    {
+        if (Environment.GetEnvironmentVariable("DEVPROJECTS_MODE") is "store") return null;
+        try { return RepoRoot.Find(); }
+        catch (DirectoryNotFoundException) when (Environment.GetEnvironmentVariable("DEVPROJECTS_ROOT") is not { Length: > 0 }) { return null; }
+    }
+
     private async Task LoadThumbnailsAsync(IEnumerable<ProjectEntry> list)
     {
         var width = ThumbWidth;
         await Parallel.ForEachAsync(list.Where(p => p.ThumbnailPath is not null),
             new ParallelOptions { MaxDegreeOfParallelism = 4 },
-            (p, _) =>
+            async (p, ct) =>
             {
+                if (p.IsStoreApp) await _appStore.EnsureShotAsync(p, 0, ct);
                 p.Thumbnail = ImageLoader.Load(p.ThumbnailPath!, width);
-                return ValueTask.CompletedTask;
             });
     }
 
     public async Task CheckToolchainsAsync()
     {
+        // Son kullanici gelistirici araclarina ihtiyac duymaz.
+        if (IsStoreMode) { Toolchains.Clear(); return; }
         var result = await Task.Run(SystemStatus.CheckToolchains);
         Toolchains.Clear();
         foreach (var t in result) Toolchains.Add(t);
@@ -225,6 +261,19 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task LoadDetailExtrasAsync(ProjectEntry p)
     {
         var shots = DetailShots.ToList();
+        if (p.IsStoreApp)
+        {
+            DetailReadme = p.Summary;
+            for (var i = 0; i < shots.Count; i++)
+            {
+                await _appStore.EnsureShotAsync(p, i);
+                var shot = shots[i];
+                shot.Thumb = await ImageLoader.LoadAsync(shot.Path, 240);
+                // Buyuk resim indirme bitmeden istenmis olabilir: yeniden yukle.
+                if (SelectedShot == shot) _ = LoadDetailImageAsync(shot);
+            }
+            return;
+        }
         var readme = await Task.Run(() =>
         {
             foreach (var s in shots) s.Thumb = ImageLoader.Load(s.Path, 240);
@@ -266,9 +315,85 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task OpenAsync(ProjectEntry? p)
+    {
+        if (Target(p) is not { } project) return;
+        // Magazada yuklu olmayan uygulama once indirilir.
+        if (project is { IsStoreApp: true, ExePath: null })
+        {
+            if (!await InstallCoreAsync(project)) return;
+        }
+        Act(project, x => ProjectLaunchService.Open(x, _root), project.HasExe ? "Açıldı" : "Kaynaktan başlatıldı", true);
+    }
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task InstallAsync(ProjectEntry? p)
+    {
+        if (Target(p) is { } project) await InstallCoreAsync(project);
+    }
+
+    private async Task<bool> InstallCoreAsync(ProjectEntry project)
+    {
+        if (!project.CanInstall) return project.ExePath is not null;
+        var update = project.ExePath is not null;
+        project.InstallProgress = 0;
+        StatusMessage = $"İndiriliyor: {project.Name}";
+        try
+        {
+            var progress = new Progress<double>(v => project.InstallProgress = v);
+            await _appStore.InstallAsync(project, progress);
+            StatusMessage = update ? $"Güncellendi: {project.Name} {project.InstalledVersion}" : $"Yüklendi: {project.Name}";
+            UpdateCounts();
+            if (ExeFilter != ExeFilter.All) ApplyFilter();
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or InvalidOperationException or UnauthorizedAccessException
+                                       or System.Net.Http.HttpRequestException or TaskCanceledException)
+        {
+            StatusMessage = $"{project.Name}: {ex.Message}";
+            return false;
+        }
+        finally
+        {
+            project.InstallProgress = null;
+        }
+    }
+
     [RelayCommand]
-    private void Open(ProjectEntry? p) =>
-        Act(p, x => ProjectLaunchService.Open(x, _root), Target(p)?.HasExe == true ? "Açıldı" : "Kaynaktan başlatıldı", true);
+    private void Uninstall(ProjectEntry? p)
+    {
+        if (Target(p) is not { IsInstalled: true } project) return;
+        try
+        {
+            _appStore.Uninstall(project);
+            StatusMessage = $"Kaldırıldı: {project.Name}";
+            UpdateCounts();
+            if (ExeFilter != ExeFilter.All) ApplyFilter();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            StatusMessage = ex.Message;
+        }
+    }
+
+    /// <summary>Velopack ile kurulduysa launcher'in yeni surumunu arka planda indirir.</summary>
+    public async Task CheckForLauncherUpdateAsync()
+    {
+        try
+        {
+            if (await LauncherUpdater.DownloadPendingAsync() is { } version)
+                UpdateText = $"DEV Projects {version} hazır: yeniden başlat";
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Guncelleme denetimi uygulamayi asla durdurmamali; bir sonraki acilista yeniden denenir.
+            Debug.WriteLine(ex);
+        }
+    }
+
+    [RelayCommand]
+    private void ApplyLauncherUpdate() => LauncherUpdater.ApplyAndRestart();
 
     [RelayCommand]
     private void RunSource(ProjectEntry? p) => Act(p, x => ProjectLaunchService.Source(x, _root), "Kaynaktan başlatıldı", true);

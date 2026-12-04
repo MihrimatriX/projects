@@ -45,10 +45,14 @@ public static class ProjectLaunchService
     }
 
     public static ProcessStartInfo Folder(ProjectEntry p) =>
-        new("explorer.exe") { ArgumentList = { p.Path }, UseShellExecute = false };
+        p.IsStoreApp && !Directory.Exists(p.Path)
+            ? throw new InvalidOperationException("Uygulama henüz yüklü değil.")
+            : new("explorer.exe") { ArgumentList = { p.Path }, UseShellExecute = false };
 
+    /// <summary>Magazada README dosyasi yok: projenin GitHub sayfasi acilir.</summary>
     public static ProcessStartInfo Readme(ProjectEntry p) =>
-        File.Exists(p.ReadmePath)
+        p.HomepageUrl is { } url ? new ProcessStartInfo(url) { UseShellExecute = true }
+        : File.Exists(p.ReadmePath)
             ? new ProcessStartInfo(p.ReadmePath) { UseShellExecute = true }
             : throw new FileNotFoundException("README bulunamadı.", p.ReadmePath);
 

@@ -20,9 +20,36 @@ public sealed partial class ProjectEntry : ObservableObject
     public string? PublishScript { get; init; }
     /// <summary>&lt;repo&gt;\dist\&lt;klasor&gt;\ (publish.ps1 ciktisi).</summary>
     public string DistDir { get; init; } = "";
-    public string? ExePath { get; init; }
+    /// <summary>Gelistirici modunda dist\&lt;klasor&gt;\ exe'si; magaza modunda yuklu uygulamanin exe'si.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasExe), nameof(CanLaunch), nameof(ExeStatus), nameof(ExeRelative), nameof(IsInstalled), nameof(HasUpdate), nameof(CanInstall))]
+    private string? _exePath;
     /// <summary>docs\ekran*.png; ekran.png ilk sirada.</summary>
     public string[] Screenshots { get; init; } = [];
+
+    // --- Magaza modu (katalogdan gelen uygulama) ---------------------------------
+    public bool IsStoreApp { get; init; }
+    /// <summary>Katalogdaki indirilebilir paket; null ise uygulama henuz yayinlanmamis.</summary>
+    public StoreDownload? Download { get; init; }
+    /// <summary>Screenshots ile ayni sirada uzak adresler (yerel dosyalar onbellek yollaridir).</summary>
+    public string[] ScreenshotUrls { get; init; } = [];
+    /// <summary>Katalogdan gelen README ozeti (magazada README dosyasi yoktur).</summary>
+    public ReadmeSummary? Summary { get; init; }
+    public string? HomepageUrl { get; init; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ExeStatus), nameof(HasUpdate), nameof(CanInstall))]
+    private string? _installedVersion;
+
+    /// <summary>0..1 indirme/kurulum ilerlemesi; null = islem yok.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBusy), nameof(ExeStatus), nameof(CanInstall), nameof(CanLaunch))]
+    private double? _installProgress;
+
+    public bool IsBusy => InstallProgress is not null;
+    public bool IsInstalled => IsStoreApp && ExePath is not null;
+    public bool HasUpdate => IsInstalled && Download is not null && !string.Equals(InstalledVersion, Download.Version, StringComparison.Ordinal);
+    public bool CanInstall => IsStoreApp && !IsBusy && Download is not null && (ExePath is null || HasUpdate);
 
     [ObservableProperty] private bool _isFavorite;
     [ObservableProperty] private bool _isRunning;
@@ -31,7 +58,7 @@ public sealed partial class ProjectEntry : ObservableObject
     public bool HasExe => ExePath is not null;
     public bool HasRunScript => RunScript is not null;
     public bool HasPublish => PublishScript is not null;
-    public bool CanLaunch => ExePath is not null || RunScript is not null;
+    public bool CanLaunch => !IsBusy && (ExePath is not null || RunScript is not null || (IsStoreApp && Download is not null));
     public string? ThumbnailPath => Screenshots.Length > 0 ? Screenshots[0] : null;
     public string StackLabel => Stack switch
     {
@@ -51,8 +78,20 @@ public sealed partial class ProjectEntry : ObservableObject
         ProjectStack.Electron => "#2B7489",
         _ => "#52525B"
     };
-    public string ExeStatus => ExePath is not null ? "Exe hazır" : "Exe yok";
-    public string ExeRelative => ExePath is not null ? $@"dist\{Folder}\{System.IO.Path.GetFileName(ExePath)}" : "Henüz üretilmedi";
+    public string ExeStatus => IsStoreApp ? StoreStatus : ExePath is not null ? "Exe hazır" : "Exe yok";
+    public string ExeRelative => IsStoreApp ? (ExePath ?? "Yüklü değil")
+        : ExePath is not null ? $@"dist\{Folder}\{System.IO.Path.GetFileName(ExePath)}" : "Henüz üretilmedi";
+
+    private string StoreStatus
+    {
+        get
+        {
+            if (InstallProgress is { } p) return p < 1 ? $"İndiriliyor %{p * 100:0}" : "Kuruluyor…";
+            if (Download is null) return ExePath is null ? "Yakında" : $"Yüklü · {InstalledVersion}";
+            if (ExePath is null) return $"İndir · {Download.Size / 1048576.0:0} MB";
+            return HasUpdate ? $"Güncelleme: {Download.Version}" : $"Yüklü · {InstalledVersion}";
+        }
+    }
     public string TagsText => string.Join(", ", Tags);
 
     /// <summary>Kartta yer tutucu: ilk iki kelimenin bas harfleri.</summary>

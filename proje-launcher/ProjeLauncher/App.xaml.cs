@@ -1,10 +1,21 @@
 using System.Windows;
 using System.Windows.Threading;
+using Velopack;
 
 namespace ProjeLauncher;
 
 public partial class App : Application
 {
+    [STAThread]
+    private static void Main()
+    {
+        // Kurulum/guncelleme/kaldirma kancalari: Setup.exe launcher'i bu argumanlarla cagirir ve hemen cikar.
+        VelopackApp.Build().Run();
+        var app = new App();
+        app.InitializeComponent();
+        app.Run();
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         // Beklenmeyen hata uygulamayi kapatmasin; kullaniciya gosterilir.

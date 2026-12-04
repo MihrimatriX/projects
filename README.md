@@ -4,7 +4,19 @@ Windows için yazılmış 41 bağımsız masaüstü ve web uygulaması. Her klas
 
 Ekran görüntüleri ve özellik listeleri: https://mihrimatrix.github.io/projects/ (güncellemek için `.\site\publish.ps1`)
 
-## Çalıştırma
+## İndir ve kullan
+
+Son kullanıcı için tek dosya: **[DevProjectsLauncher-win-Setup.exe](https://github.com/MihrimatriX/projects/releases/latest/download/DevProjectsLauncher-win-Setup.exe)**
+
+Kurulum başlatıcıyı `%LOCALAPPDATA%\DevProjectsLauncher` altına koyar ve Başlat menüsüne ekler. Başlatıcı uygulama listesini GitHub Releases'teki `catalog.json` dosyasından okur. Seçilen uygulamayı indirir, SHA-256 ile doğrular, `%LOCALAPPDATA%\DevProjects\apps\<proje>\` altına açar, sonra günceller ya da kaldırır. Başlatıcı kendi yeni sürümünü de (Velopack) arka planda indirir. SDK ya da geliştirici aracı gerekmez.
+
+### Sürüm yayınlama
+
+GitHub → Actions → **Release** → *Run workflow*. `projects` alanına `all` ya da virgülle klasör adları girin. Her proje Windows runner'da kendi `publish.ps1`'i ile derlenir ve `tools/catalog.mjs package` ile zip'lenir. Ardından başlatıcı Velopack ile paketlenir ve hepsi tek bir release'e yüklenir. Derlenmeyen ya da derlemesi başarısız olan projeler, önceki release'teki paketlerini korur.
+
+Yerelde katalog denemesi: `node tools/catalog.mjs matrix`. Başlatıcıyı repo içinde mağaza modunda açmak için `DEVPROJECTS_MODE=store` ayarlayın. Kendi katalog adresinizi (dosya yolu da olur) `DEVPROJECTS_CATALOG_URL` ile verebilirsiniz.
+
+## Geliştirme
 
 ```powershell
 .\DevProjects.exe              # grafik başlatıcı (yoksa: .\proje-launcher\publish.ps1)
