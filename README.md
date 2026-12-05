@@ -14,6 +14,8 @@ Kurulum başlatıcıyı `%LOCALAPPDATA%\DevProjectsLauncher` altına koyar ve Ba
 
 GitHub → Actions → **Release** → *Run workflow*. `projects` alanına `all` ya da virgülle klasör adları girin. Her proje Windows runner'da kendi `publish.ps1`'i ile derlenir ve `tools/catalog.mjs package` ile zip'lenir. Ardından başlatıcı Velopack ile paketlenir ve hepsi tek bir release'e yüklenir. Derlenmeyen ya da derlemesi başarısız olan projeler, önceki release'teki paketlerini korur.
 
+GitHub Actions çalışmıyorsa aynı işi Windows'ta yerelden yapın: `$env:GH_TOKEN = gh auth token; .\tools\release-local.ps1` (`-Projects a,b` ile seçerek, `-SkipApps` ile yalnızca launcher).
+
 Yerelde katalog denemesi: `node tools/catalog.mjs matrix`. Başlatıcıyı repo içinde mağaza modunda açmak için `DEVPROJECTS_MODE=store` ayarlayın. Kendi katalog adresinizi (dosya yolu da olur) `DEVPROJECTS_CATALOG_URL` ile verebilirsiniz.
 
 ## Geliştirme
