@@ -122,9 +122,12 @@ async function cmdPackage(o) {
   const file = `${id}-${version}-win-x64.zip`;
   const zip = join(out, file);
   rmSync(zip, { force: true });
-  // Windows: 7-Zip (runner'da kurulu) yoksa yerleşik bsdtar; ikisi de klasör içeriğini kök olarak yazar.
+  // 7-Zip (Windows runner'da kurulu) > zip (Linux) > Windows'un yerleşik bsdtar'ı.
+  // GNU tar -a zip yazamaz; Linux'ta tar'a düşmek .zip adlı bir tar üretirdi.
   if (onPath('7z')) execFileSync('7z', ['a', '-tzip', '-mx=7', '-bso0', '-bsp0', zip, '.'], { cwd: dir, stdio: 'inherit' });
-  else execFileSync('tar', ['-a', '-c', '-f', zip, '.'], { cwd: dir, stdio: 'inherit' });
+  else if (onPath('zip')) execFileSync('zip', ['-r', '-q', '-9', zip, '.'], { cwd: dir, stdio: 'inherit' });
+  else if (process.platform === 'win32') execFileSync('tar', ['-a', '-c', '-f', zip, '.'], { cwd: dir, stdio: 'inherit' });
+  else throw new Error('zip ya da 7z gerekli');
 
   const entry = { id, version, file, exe: exes[0], size: statSync(zip).size, sha256: await sha256(zip) };
   writeFileSync(join(out, `${id}.entry.json`), JSON.stringify(entry, null, 2));
