@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/podcast_http_provider.dart';
@@ -322,7 +322,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final continueAsync = ref.watch(continueListeningProvider);
     return continueAsync.when(
       loading: () => const SizedBox.shrink(),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
       data: (entries) {
         if (entries.isEmpty || _filter != EpisodeFilter.all) return const SizedBox.shrink();
         return Column(

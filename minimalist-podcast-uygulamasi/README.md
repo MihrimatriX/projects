@@ -23,7 +23,7 @@ Koyu temalı, reklamsız RSS podcast dinleyici. Flutter ile yazıldı; abonelikl
 .\publish.ps1      # exe -> dist\minimalist-podcast-uygulamasi\
 ```
 
-Flutter SDK ve Chrome gerekir. Web hedefinde `run.ps1` yerel CORS proxy'yi (port 8766) başlatır. Windows exe için Geliştirici Modu açık olmalıdır: `start ms-settings:developers`. Windows sürümünde ses çalmaz, ses için `.\run.ps1 chrome` kullanın.
+Flutter SDK ve Chrome gerekir. Web hedefinde `run.ps1` yerel CORS proxy'yi (port 8766) başlatır. Windows exe için Visual Studio "Desktop development with C++" ile "C++ CMake tools" bileşeni gerekir. Eksik varsa `publish.ps1` kurulum komutunu yazar; Geliştirici Modu gerekmez. Windows sürümünde ses çalmaz, ses için `.\run.ps1 chrome` kullanın.
 
 ## Kullanım
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -140,7 +140,7 @@ class _FeedDownloads extends ConsumerWidget {
 
       loading: () => const SizedBox.shrink(),
 
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
 
       data: (all) {
 

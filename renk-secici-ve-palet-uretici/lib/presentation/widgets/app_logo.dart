@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../domain/palette_core.dart';
@@ -18,7 +18,7 @@ class AppLogo extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _LogoFallback(size: size, radius: radius),
+        errorBuilder: (_, _, _) => _LogoFallback(size: size, radius: radius),
       ),
     );
   }

@@ -34,7 +34,7 @@ class ImageSourceService {
       final file = await _picker.pickImage(source: ImageSource.gallery);
       return file?.readAsBytes();
     }
-    final result = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
+    final result = await FilePicker.pickFiles(type: FileType.image, withData: true);
     if (result == null || result.files.isEmpty) return null;
     return result.files.first.bytes;
   }

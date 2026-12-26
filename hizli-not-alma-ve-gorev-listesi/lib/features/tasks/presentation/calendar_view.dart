@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -74,7 +74,7 @@ class _CalendarViewState extends ConsumerState<CalendarView> {
                 )
               : ListView.separated(
                   itemCount: dayTasks.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, i) {
                     final task = dayTasks[i];
                     return TaskRow(

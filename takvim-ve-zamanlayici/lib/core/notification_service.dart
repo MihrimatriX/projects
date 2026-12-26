@@ -20,8 +20,8 @@ class NotificationService {
 
   static bool _initFailed = false;
 
-  /// Sistem bildirimi kullanılabilir mi. flutter_local_notifications 18 Windows'u
-  /// desteklemez; Windows/web'de hatırlatıcılar uygulama açıkken uygulama içinde
+  /// Sistem bildirimi kullanılabilir mi. Eklentinin Windows desteği MSIX kimliği olmayan
+  /// exe'de gösterilen bildirimi kaldıramadığı için kullanılmaz; Windows/web'de hatırlatıcılar uygulama açıkken uygulama içinde
   /// gösterilir (bkz. [dueReminders]). Eklenti başlatılamazsa da false olur.
   static bool get supported =>
       !_initFailed && !kIsWeb && (Platform.isAndroid || Platform.isIOS || Platform.isMacOS);
@@ -65,7 +65,7 @@ class NotificationService {
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const darwin = DarwinInitializationSettings();
     await _plugin.initialize(
-      const InitializationSettings(
+      settings: const InitializationSettings(
         android: android,
         iOS: darwin,
         macOS: darwin,
@@ -147,10 +147,10 @@ class NotificationService {
     };
 
     await _plugin.show(
-      pomodoroCompleteId,
-      title,
-      body,
-      const NotificationDetails(
+      id: pomodoroCompleteId,
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           pomodoroChannelId,
           'Pomodoro',
@@ -169,7 +169,7 @@ class NotificationService {
     // iptal etmek açılışta takvimi saniyelerce yükleme ekranında tutuyordu.
     final pending = await _plugin.pendingNotificationRequests();
     for (final p in pending) {
-      if (p.id >= 1000 && p.id < 5000) await _plugin.cancel(p.id);
+      if (p.id >= 1000 && p.id < 5000) await _plugin.cancel(id: p.id);
     }
   }
 
@@ -185,11 +185,11 @@ class NotificationService {
   }) async {
     final tzTime = tz.TZDateTime.from(scheduled, tz.local);
     await _plugin.zonedSchedule(
-      id,
-      title,
-      body,
-      tzTime,
-      NotificationDetails(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: tzTime,
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           channelId,
           channelName,
@@ -199,7 +199,6 @@ class NotificationService {
         macOS: const DarwinNotificationDetails(),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 }

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -160,7 +160,7 @@ class SettingsScreen extends ConsumerWidget {
               title: 'Görünüm',
               child: themeAsync.when(
                 loading: () => const Text('Tema yükleniyor…'),
-                error: (_, __) => const SizedBox.shrink(),
+                error: (_, _) => const SizedBox.shrink(),
                 data: (mode) => DropdownButtonFormField<AppThemeMode>(
                   initialValue: mode,
                   decoration: const InputDecoration(labelText: 'Tema'),

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -27,7 +27,7 @@ Future<void> _openEditor(WidgetTester tester, Widget editor) async {
   final router = GoRouter(routes: [
     GoRoute(
       path: '/',
-      builder: (_, __) => Scaffold(
+      builder: (_, _) => Scaffold(
         body: Builder(
           builder: (c) => TextButton(
             onPressed: () => c.push('/e'),
@@ -36,7 +36,7 @@ Future<void> _openEditor(WidgetTester tester, Widget editor) async {
         ),
       ),
     ),
-    GoRoute(path: '/e', builder: (_, __) => editor),
+    GoRoute(path: '/e', builder: (_, _) => editor),
   ]);
   tester.view.physicalSize = const Size(1400, 900);
   tester.view.devicePixelRatio = 1;

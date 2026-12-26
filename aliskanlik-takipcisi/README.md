@@ -25,7 +25,7 @@ Günlük ve haftalık alışkanlıkları seri (streak) ve ısı haritasıyla tak
 .\publish.ps1      # exe -> dist\aliskanlik-takipcisi\
 ```
 
-Gereksinim: Flutter SDK 3.x. Windows exe ve Windows masaüstü hedefi için Geliştirici Modu açık olmalıdır (`start ms-settings:developers`); kapalıyken `run.ps1` Chrome/Edge'e geçer.
+Gereksinim: Flutter SDK 3.x. Windows için Visual Studio "Desktop development with C++" ile "C++ CMake tools" bileşeni ve ATL gerekir; yoksa `run.ps1` Chrome/Edge'e geçer. Eksik varsa `publish.ps1` kurulum komutunu yazar; Geliştirici Modu gerekmez.
 
 ## Kullanım
 

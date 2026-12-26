@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -11,8 +11,8 @@ import '../../features/tools/presentation/text_tools_screen.dart';
 // değiştiğinde yeni router kurulur ve uygulama '/' sayfasına geri atılırdı.
 final _router = GoRouter(
   routes: [
-    GoRoute(path: '/', builder: (_, __) => const TextToolsScreen()),
-    GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
+    GoRoute(path: '/', builder: (_, _) => const TextToolsScreen()),
+    GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
   ],
 );
 

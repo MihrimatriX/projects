@@ -24,7 +24,7 @@ Kişisel tarif arşivi, haftalık menü planı ve plandan üretilen alışveriş
 .\publish.ps1      # exe -> dist\yemek-tarifi-yoneticisi-ve-menu-planlayici\
 ```
 
-Gereksinim: Flutter SDK (Dart 3.2+). Windows için Visual Studio C++ araçları ve Geliştirici Modu gerekir (`start ms-settings:developers`); Geliştirici Modu kapalıysa `.\run.ps1 chrome` ile web hedefi kullanılabilir.
+Gereksinim: Flutter 3.50+ (Dart 3.14+). Windows için Visual Studio "Desktop development with C++" ile "C++ CMake tools" bileşeni gerekir; yoksa `.\run.ps1 chrome` ile web hedefi kullanılabilir. Eksik varsa `publish.ps1` kurulum komutunu yazar; Geliştirici Modu gerekmez.
 
 ## Kullanım
 

@@ -22,8 +22,10 @@ class OpmlSyncService {
     }
   }
 
+  // Eşitleme dart:io ile klasör yolundan okur; pickDirectory() Android'de content:// döndürür.
   Future<String?> pickFolder() =>
-      FilePicker.platform.getDirectoryPath(dialogTitle: 'OPML klasörü seç');
+      // ignore: deprecated_member_use
+      FilePicker.getDirectoryPath(dialogTitle: 'OPML klasörü seç');
 
   Future<String?> readOpmlFromFolder(String folderPath) async {
     final dir = Directory(folderPath);

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Design tokens — sıcak mutfak teması (#FAF8F5 / #EA580C)
 abstract final class AppColors {

@@ -1,10 +1,10 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
 
 
 import 'package:file_picker/file_picker.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter/services.dart';
 
@@ -94,21 +94,25 @@ class SettingsScreen extends ConsumerWidget {
 
     final xml = exportOpml(feeds);
 
-    final path = await FilePicker.platform.saveFile(
+    final uri = await FilePicker.saveFile(
 
       dialogTitle: 'OPML kaydet',
 
       fileName: 'podcastler.opml',
 
-      type: FileType.custom,
+      bytes: utf8.encode(xml),
 
-      allowedExtensions: ['opml'],
+      windowsOptions: const WindowsOptions(saveExtensions: ['opml']),
 
-      bytes: Uint8List.fromList(utf8.encode(xml)),
+      linuxOptions: const LinuxOptions(saveExtensions: ['opml']),
+
+      darwinOptions: const DarwinOptions(saveExtensions: ['opml']),
 
     );
 
-    if (context.mounted && path != null) {
+    if (context.mounted && uri != null) {
+
+      final path = uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
 
       ScaffoldMessenger.of(context).showSnackBar(
 
@@ -284,25 +288,27 @@ class SettingsScreen extends ConsumerWidget {
 
   Future<void> _importOpmlFromFile(BuildContext context, WidgetRef ref) async {
 
-    final result = await FilePicker.platform.pickFiles(
+    final file = await FilePicker.pickFile(
 
       type: FileType.custom,
 
       allowedExtensions: ['opml', 'xml'],
 
-      withData: true,
-
     );
 
-    if (result == null || result.files.isEmpty || !context.mounted) return;
+    if (file == null || !context.mounted) return;
 
 
 
-    final file = result.files.first;
+    final List<int> bytes;
 
-    final bytes = file.bytes;
+    try {
 
-    if (bytes == null) {
+      bytes = await file.readAsBytes();
+
+    } catch (_) {
+
+      if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
 
@@ -502,7 +508,7 @@ class SettingsScreen extends ConsumerWidget {
 
               loading: () => const SizedBox.shrink(),
 
-              error: (_, __) => const SizedBox.shrink(),
+              error: (_, _) => const SizedBox.shrink(),
 
               data: (s) => ListTile(
 

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -38,12 +38,12 @@ class MyApp extends ConsumerWidget {
         GoRoute(
           path: '/settings',
           parentNavigatorKey: _rootNavigatorKey,
-          builder: (_, __) => const SettingsScreen(),
+          builder: (_, _) => const SettingsScreen(),
         ),
         GoRoute(
           path: '/help',
           parentNavigatorKey: _rootNavigatorKey,
-          builder: (_, __) => const HelpScreen(),
+          builder: (_, _) => const HelpScreen(),
         ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) {
@@ -69,7 +69,7 @@ class MyApp extends ConsumerWidget {
               routes: [
                 GoRoute(
                   path: '/scan',
-                  builder: (_, __) => const ScanScreen(),
+                  builder: (_, _) => const ScanScreen(),
                 ),
               ],
             ),

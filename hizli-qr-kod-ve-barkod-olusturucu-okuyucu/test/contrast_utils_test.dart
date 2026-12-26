@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hizli_qr_kod_ve_barkod_olusturucu_okuyucu/core/contrast_utils.dart';
 

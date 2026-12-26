@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../core/week_utils.dart';
 import '../data/planner_repository.dart';
@@ -15,11 +16,15 @@ final weekPlanProvider =
   WeekPlanNotifier.new,
 );
 
-class WeekPlanNotifier extends FamilyAsyncNotifier<WeekPlan, String> {
+class WeekPlanNotifier extends AsyncNotifier<WeekPlan> {
+  WeekPlanNotifier(this.weekStartKey);
+
+  final String weekStartKey;
+
   PlannerRepository get _repo => ref.read(plannerRepositoryProvider);
 
   @override
-  Future<WeekPlan> build(String weekStartKey) => _repo.loadWeek(weekStartKey);
+  Future<WeekPlan> build() => _repo.loadWeek(weekStartKey);
 
   Future<void> assignRecipe(
     int dayIndex,
@@ -27,7 +32,7 @@ class WeekPlanNotifier extends FamilyAsyncNotifier<WeekPlan, String> {
     String? recipeId, {
     int servingsMultiplier = 1,
   }) async {
-    final current = state.value ?? WeekPlan.empty(arg);
+    final current = state.value ?? WeekPlan.empty(weekStartKey);
     final updated = current.withSlot(
       dayIndex,
       meal,

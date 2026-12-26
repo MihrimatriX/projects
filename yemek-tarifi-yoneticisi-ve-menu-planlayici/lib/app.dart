@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -18,16 +18,16 @@ final appRouter = GoRouter(
     ShellRoute(
       builder: (context, state, child) => AppShell(child: child),
       routes: [
-        GoRoute(path: '/', builder: (_, __) => const HomeScreen()),
-        GoRoute(path: '/recipes', builder: (_, __) => const RecipesScreen()),
+        GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+        GoRoute(path: '/recipes', builder: (_, _) => const RecipesScreen()),
         GoRoute(
           path: '/recipes/:id',
           builder: (_, state) => RecipeDetailScreen(recipeId: state.pathParameters['id']!),
         ),
-        GoRoute(path: '/planner', builder: (_, __) => const PlannerScreen()),
-        GoRoute(path: '/shopping', builder: (_, __) => const ShoppingScreen()),
-        GoRoute(path: '/pantry', builder: (_, __) => const PantryScreen()),
-        GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
+        GoRoute(path: '/planner', builder: (_, _) => const PlannerScreen()),
+        GoRoute(path: '/shopping', builder: (_, _) => const ShoppingScreen()),
+        GoRoute(path: '/pantry', builder: (_, _) => const PantryScreen()),
+        GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       ],
     ),
   ],

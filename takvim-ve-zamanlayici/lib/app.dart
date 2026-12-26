@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -13,8 +13,8 @@ import 'features/settings/presentation/settings_screen.dart';
 // yeni router yaratılır ve kullanıcı Ayarlar'dan takvime atılırdı.
 final _router = GoRouter(
   routes: [
-    GoRoute(path: '/', builder: (_, __) => const CalendarScreen()),
-    GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
+    GoRoute(path: '/', builder: (_, _) => const CalendarScreen()),
+    GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
   ],
 );
 

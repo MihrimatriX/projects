@@ -23,7 +23,7 @@ Proje bazlı süre kaydı, günlük rapor ve Pomodoro sayacı sunan Windows masa
 .\publish.ps1      # exe -> dist\zaman-takip-ve-pomodoro-araci\
 ```
 
-Gereksinim: Flutter SDK (Dart 3.2+), Visual Studio "Desktop development with C++" ve Windows Geliştirici Modu (`start ms-settings:developers`). Yalnızca Windows hedefi vardır.
+Gereksinim: Flutter 3.50+ (Dart 3.14+), Visual Studio "Desktop development with C++" ile "C++ CMake tools" bileşeni. Eksik varsa `publish.ps1` kurulum komutunu yazar; Geliştirici Modu gerekmez. Yalnızca Windows hedefi vardır.
 
 ## Kullanım
 

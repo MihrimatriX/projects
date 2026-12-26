@@ -34,11 +34,18 @@ final feedRefreshServiceProvider = Provider((ref) {
 });
 
 final refreshAllFeedsProvider = FutureProvider.autoDispose<int>((ref) async {
-  final feeds = await ref.watch(feedsProvider.future);
-  final http = ref.read(podcastHttpProvider);
-  final count = await ref.read(feedRefreshServiceProvider).refreshAll(feeds, http);
-  for (final f in feeds) {
-    ref.invalidate(episodesProvider(f));
+  // Yalnızca `ref.read(...future)` ile çağrılır, dinleyicisi yoktur: yenileme bitmeden
+  // dispose edilirse Riverpod 3 `ref` kullanımında UnmountedRefException atar.
+  final link = ref.keepAlive();
+  try {
+    final feeds = await ref.watch(feedsProvider.future);
+    final http = ref.read(podcastHttpProvider);
+    final count = await ref.read(feedRefreshServiceProvider).refreshAll(feeds, http);
+    for (final f in feeds) {
+      ref.invalidate(episodesProvider(f));
+    }
+    return count;
+  } finally {
+    link.close();
   }
-  return count;
 });

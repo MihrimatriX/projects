@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Design tokens — synced from design/web.html :root variables.
 abstract final class AppColors {

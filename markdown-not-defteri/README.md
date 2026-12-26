@@ -25,7 +25,7 @@ Yerel `.md` dosyaları ve hızlı notlar için canlı önizlemeli markdown edit�
 .\publish.ps1      # exe -> dist\markdown-not-defteri\markdown_not_defteri.exe
 ```
 
-Flutter SDK gerekir. Windows exe ve Windows masaüstü hedefi için Geliştirici Modu açık olmalıdır: `start ms-settings:developers`. Mod kapalıyken `run.ps1` Chrome/Edge'e geçer. Web'de dosya açma/kaydetme yoktur.
+Flutter SDK gerekir. Windows için Visual Studio "Desktop development with C++" ile "C++ CMake tools" bileşeni gerekir; yoksa `run.ps1` Chrome/Edge'e geçer. Eksik varsa `publish.ps1` kurulum komutunu yazar; Geliştirici Modu gerekmez. Web'de dosya açma/kaydetme yoktur.
 
 ## Kullanım
 
