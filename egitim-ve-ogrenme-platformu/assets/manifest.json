@@ -1,7 +1,7 @@
 {
   "id": "egitim-ve-ogrenme-platformu",
   "name": "Öğrenim Pazarı",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Kurs kataloğu, ders ilerlemesi ve sunucuda puanlanan quiz içeren yerel eğitim platformu. Demo kursla gelir, veriler SQLite'ta tutulur.",
   "platform": "web",
   "runtime": "node20",
