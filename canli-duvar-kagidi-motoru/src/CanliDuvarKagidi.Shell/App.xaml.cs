@@ -8,6 +8,7 @@ public sealed partial class App : Application
 {
     private MainWindow? _window;
     private static TrayIconService? _tray;
+    private static bool _explicitExit;
 
     public App()
     {
@@ -41,8 +42,20 @@ public sealed partial class App : Application
         }
     }
 
+    /// <summary>
+    /// Tepsi menusundeki "Cikis". Exit() pencereyi de kapatir; bayrak olmadan OnWindowClosed bunu
+    /// iptal edip pencereyi tepsiye gizler ve uygulama acik kalir.
+    /// </summary>
+    public static void ExitApplication()
+    {
+        _explicitExit = true;
+        Current.Exit();
+    }
+
     private void OnWindowClosed(object sender, WindowEventArgs args)
     {
+        if (_explicitExit) return;
+
         // Arayuz testlerinde pencereyi kapatmak uygulamayi kapatir (tepsiye gizlenmez)
         if (AppServices.UiTestMode)
         {

@@ -96,7 +96,7 @@ public sealed class TrayIconService : IDisposable
         else if (cmd == ID_PAUSE)
             AppServices.Engine.IsUserPaused = !AppServices.Engine.IsUserPaused;
         else if (cmd == ID_EXIT)
-            Application.Current.Exit();
+            App.ExitApplication();
     }
 
     private void HandleTrayEvent(uint mouseMessage)

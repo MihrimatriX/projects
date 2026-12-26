@@ -1,7 +1,7 @@
 {
   "id": "canli-duvar-kagidi-motoru",
   "name": "Canlı Duvar Kağıdı Motoru",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Windows masaüstüne görsel, video veya HTML/JS tabanlı canlı duvar kağıtları yerleştiren WinUI 3 uygulaması. Monitör başına ayrı duvar kağıdı, tam ekranda otomatik duraklatma ve self-host katalog desteği.",
   "category": "Tasarım ve Görsel",
   "platform": "windows",
