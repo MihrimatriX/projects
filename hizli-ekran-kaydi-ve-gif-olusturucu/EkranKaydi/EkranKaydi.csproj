@@ -16,9 +16,8 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="FFMpegCore" Version="5.5.0" />
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
-    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.13" />
+    <PackageReference Include="FFMpegCore" Version="6.0.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <PackageReference Include="NHotkey.Wpf" Version="4.0.0" />
   </ItemGroup>
 
@@ -26,6 +25,7 @@
     <!-- ffmpeg\ alt klasörüne: publish çıktısının üst düzeyinde tek exe kalsın -->
     <None Include="ffmpeg.exe" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" Link="ffmpeg\ffmpeg.exe" Condition="Exists('ffmpeg.exe')" />
     <None Include="ffprobe.exe" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" Link="ffmpeg\ffprobe.exe" Condition="Exists('ffprobe.exe')" />
+    <None Include="ffmpeg-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" Link="ffmpeg\LICENSE.txt" Condition="Exists('ffmpeg-LICENSE.txt')" />
     <InternalsVisibleTo Include="EkranKaydi.Tests" />
     <Content Include="..\assets\app.ico" Link="assets\app.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
