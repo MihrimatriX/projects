@@ -26,14 +26,15 @@ Yerelde katalog denemesi: `node tools/catalog.mjs matrix`. Başlatıcıyı repo 
 .\launcher.ps1 -Run regex      # isim parçasıyla doğrudan başlat
 .\launcher.ps1 -Doctor         # .NET 10 / Flutter / Python / Node kurulu mu?
 .\launcher.ps1 -Publish all    # tüm projeler için bağımsız exe üret (dist\<proje>\)
+.\launcher.ps1 -Publish all -SkipTests   # aynısı, testler olmadan
 ```
 
 Başlatıcı eksik bir araç bulursa `winget` ile kurmayı önerir. Her projenin `run.ps1` dosyası tek başına da çalışır, testler için `.\run.ps1 -Check`.
 
-Gereksinimler: .NET 10 SDK, Flutter 3.x, Python 3.11+, Node.js 22.12+. İsteğe bağlı olarak Rust (JSON formatlayıcının Tauri modu) ve ffmpeg (ekran kaydı, MP3 dökümü).
+Gereksinimler: .NET 10 SDK, Flutter 3.x, Python 3.11+, Node.js 22.22+ (ya da 24.15+). İsteğe bağlı olarak Rust (JSON formatlayıcının Tauri modu) ve ffmpeg (MP3 dökümü; ekran kaydı kendi kopyasını indirir).
 
 Notlar:
-- Flutter projelerinin Windows exe'si için Windows Geliştirici Modu açık olmalı (`start ms-settings:developers`).
+- Flutter projelerinin Windows exe'si için Visual Studio "Desktop development with C++" ile "C++ CMake tools" bileşeni gerekir (üç projede ATL de). Eksik varsa `publish.ps1` kurulum komutunu yazar; Geliştirici Modu gerekmez.
 - `run.ps1` açılmıyorsa: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 - Web Clipper eklentisi: `chrome://extensions` → Geliştirici modu → Paketlenmemiş yükle → `web-clipper-ve-okuma-listesi\extension`
 - Sesli metin dökümü aracı konuşma modelini ilk kullanımda indirir (small ≈ 484 MB).

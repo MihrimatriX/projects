@@ -4,6 +4,8 @@
 
   <PropertyGroup>
 
+    <OutputType>Exe</OutputType>
+
     <TargetFramework>net10.0-windows</TargetFramework>
     <RollForward>Major</RollForward>
 
@@ -21,11 +23,11 @@
 
   <ItemGroup>
 
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 
-    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
 
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
 
   </ItemGroup>
 

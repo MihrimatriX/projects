@@ -6,6 +6,7 @@
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File publish.ps1
 #>
+param([switch]$SkipTests)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 Set-Location $PSScriptRoot
@@ -27,8 +28,10 @@ if (-not (Test-Path 'node_modules\electron-builder')) {
     Invoke-Checked npm.cmd ci --no-audit --no-fund
 }
 
-Write-Host '>> Birim testleri' -ForegroundColor Cyan
-Invoke-Checked npm.cmd test
+if (-not $SkipTests) {
+    Write-Host '>> Birim testleri' -ForegroundColor Cyan
+    Invoke-Checked npm.cmd test
+}
 Write-Host '>> Statik export (out\)' -ForegroundColor Cyan
 Invoke-Checked npm.cmd run build:static
 if (-not (Test-Path 'out\lab.html')) { Stop-WithError 'out\lab.html olusmadi.' }

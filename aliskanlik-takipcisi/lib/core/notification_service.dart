@@ -31,7 +31,7 @@ class NotificationService {
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const darwin = DarwinInitializationSettings();
     await _plugin.initialize(
-      const InitializationSettings(android: android, iOS: darwin, macOS: darwin),
+      settings: const InitializationSettings(android: android, iOS: darwin, macOS: darwin),
     );
 
     if (Platform.isAndroid) {
@@ -56,7 +56,7 @@ class NotificationService {
     if (enabled) {
       await scheduleDaily();
     } else {
-      await _plugin.cancel(dailyId);
+      await _plugin.cancel(id: dailyId);
     }
   }
 
@@ -85,7 +85,7 @@ class NotificationService {
     if (enabled) {
       await scheduleWeekly();
     } else {
-      await _plugin.cancel(weeklyId);
+      await _plugin.cancel(id: weeklyId);
     }
   }
 
@@ -106,14 +106,14 @@ class NotificationService {
     if (!_supported) return;
 
     final (hour, minute) = await getTime();
-    await _plugin.cancel(dailyId);
+    await _plugin.cancel(id: dailyId);
 
     await _plugin.zonedSchedule(
-      dailyId,
-      'Alışkanlık hatırlatıcı',
-      'Bugünkü alışkanlıklarını tamamladın mı?',
-      _nextInstance(hour, minute),
-      const NotificationDetails(
+      id: dailyId,
+      title: 'Alışkanlık hatırlatıcı',
+      body: 'Bugünkü alışkanlıklarını tamamladın mı?',
+      scheduledDate: _nextInstance(hour, minute),
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           'habits_daily',
           'Günlük hatırlatıcı',
@@ -124,7 +124,6 @@ class NotificationService {
         macOS: DarwinNotificationDetails(),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }
@@ -133,14 +132,14 @@ class NotificationService {
     if (!_supported) return;
 
     final (hour, minute) = await getWeeklyTime();
-    await _plugin.cancel(weeklyId);
+    await _plugin.cancel(id: weeklyId);
 
     await _plugin.zonedSchedule(
-      weeklyId,
-      'Haftalık rapor hazır',
-      'Bu haftaki alışkanlık özetini uygulamadan paylaşabilirsin.',
-      _nextSunday(hour, minute),
-      const NotificationDetails(
+      id: weeklyId,
+      title: 'Haftalık rapor hazır',
+      body: 'Bu haftaki alışkanlık özetini uygulamadan paylaşabilirsin.',
+      scheduledDate: _nextSunday(hour, minute),
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           'habits_weekly',
           'Haftalık rapor',
@@ -151,7 +150,6 @@ class NotificationService {
         macOS: DarwinNotificationDetails(),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
     );
   }
@@ -159,10 +157,10 @@ class NotificationService {
   static Future<void> showChainReminder(String title, String icon) async {
     if (!_supported) return;
     await _plugin.show(
-      DateTime.now().millisecondsSinceEpoch % 100000,
-      'Zincir alışkanlık',
-      '$icon $title — sıra sende!',
-      const NotificationDetails(
+      id: DateTime.now().millisecondsSinceEpoch % 100000,
+      title: 'Zincir alışkanlık',
+      body: '$icon $title — sıra sende!',
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           'habits_chain',
           'Zincir hatırlatıcı',

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,8 +24,8 @@ class MyApp extends ConsumerWidget {
 
     final router = _router ??= GoRouter(
       routes: [
-        GoRoute(path: '/', builder: (_, __) => const HomeScreen()),
-        GoRoute(path: '/notes', builder: (_, __) => const NotesScreen()),
+        GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+        GoRoute(path: '/notes', builder: (_, _) => const NotesScreen()),
         GoRoute(
           path: '/notes/edit',
           builder: (_, state) {
@@ -39,7 +39,7 @@ class MyApp extends ConsumerWidget {
             return const NoteEditorScreen();
           },
         ),
-        GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
+        GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       ],
     );
 

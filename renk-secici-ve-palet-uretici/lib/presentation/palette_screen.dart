@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart' hide ContrastLevel;
 import 'package:flutter/services.dart';
 
 import '../core/theme/app_theme.dart';
@@ -1056,7 +1056,7 @@ class _HistoryRail extends StatelessWidget {
           : ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: history.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
               itemBuilder: (context, i) {
                 final entry = history[i];
                 return _HistoryCard(theme: theme, entry: entry, onTap: () => onSelect(entry));
@@ -1285,7 +1285,7 @@ class _MobilePaletteStack extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       itemCount: slots.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, i) {
         final slot = slots[i];
         final badge = PaletteCore.contrastBadge(slot.hex, baseHex);

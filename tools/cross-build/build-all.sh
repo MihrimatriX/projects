@@ -19,6 +19,15 @@ dotnet_app() { # dotnet_app <proje> (publish.ps1'deki $project, tek dosya)
   echo "$d rc=$?"
 }
 
+# install-ffmpeg.ps1'in Linux karşılığı: sürüm ve SHA-256 oradan okunur
+FF=hizli-ekran-kaydi-ve-gif-olusturucu
+if [ ! -f $FF/EkranKaydi/ffmpeg.exe ]; then
+  ffv=$(grep -oP "^\\\$version = '\K[^']+" $FF/scripts/install-ffmpeg.ps1); ffs=$(grep -oP "^\\\$sha256 = '\K[^']+" $FF/scripts/install-ffmpeg.ps1)
+  curl -sfL -o dist/ffmpeg.zip "https://github.com/GyanD/codexffmpeg/releases/download/$ffv/ffmpeg-$ffv-essentials_build.zip" &&
+    echo "$ffs  dist/ffmpeg.zip" | sha256sum -c && unzip -qojd $FF/EkranKaydi dist/ffmpeg.zip '*/bin/ffmpeg.exe' '*/bin/ffprobe.exe'
+  rm -f dist/ffmpeg.zip
+fi
+
 for d in ekran-renk-secici clipboard-gecmisi-yoneticisi dosya-sifreleme-ve-dijital-kasa evrensel-uygulama-ve-dosya-baslatici \
          gelismis-ekran-goruntusu-ve-not-alma-araci hizli-dosya-arama-ve-acma-araci hizli-ekran-kaydi-ve-gif-olusturucu \
          otomasyon-ve-makro-araci sistem-yoneticisi-paketi; do dotnet_app $d; done

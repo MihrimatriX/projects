@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,27 +24,27 @@ class MyApp extends ConsumerWidget {
           branches: [
             StatefulShellBranch(
               routes: [
-                GoRoute(path: '/', builder: (_, __) => const HomeScreen()),
+                GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
               ],
             ),
             StatefulShellBranch(
               routes: [
-                GoRoute(path: '/queue', builder: (_, __) => const QueueScreen()),
+                GoRoute(path: '/queue', builder: (_, _) => const QueueScreen()),
               ],
             ),
             StatefulShellBranch(
               routes: [
-                GoRoute(path: '/downloads', builder: (_, __) => const DownloadsScreen()),
+                GoRoute(path: '/downloads', builder: (_, _) => const DownloadsScreen()),
               ],
             ),
             StatefulShellBranch(
               routes: [
-                GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
+                GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
               ],
             ),
           ],
         ),
-        GoRoute(path: '/player', builder: (_, __) => const PlayerScreen()),
+        GoRoute(path: '/player', builder: (_, _) => const PlayerScreen()),
       ],
     );
 

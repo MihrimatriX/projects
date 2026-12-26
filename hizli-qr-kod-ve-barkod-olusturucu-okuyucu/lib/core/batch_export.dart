@@ -1,8 +1,7 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'barcode_batch_export.dart';
@@ -131,7 +130,7 @@ abstract final class BatchExport {
       Archive archive, String namePrefix) async {
     if (archive.files.isEmpty) return (count: 0, path: null);
 
-    final zipBytes = Uint8List.fromList(ZipEncoder().encode(archive)!);
+    final zipBytes = ZipEncoder().encodeBytes(archive);
     final path = await FileOutput.saveOrShare(
       bytes: zipBytes,
       fileName: '${namePrefix}_${archive.files.length}.zip',

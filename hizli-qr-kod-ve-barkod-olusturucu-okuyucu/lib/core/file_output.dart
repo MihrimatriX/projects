@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// Kaydetme/paylaşım sonucunu bildirir: masaüstünde yol, hata olursa mesaj.
@@ -43,17 +43,20 @@ abstract final class FileOutput {
   }) async {
     if (isDesktop) {
       final ext = _ext(fileName);
-      final path = await FilePicker.platform.saveFile(
+      final extensions = ext.isEmpty ? null : [ext];
+      final uri = await FilePicker.saveFile(
         dialogTitle: 'Kaydet',
         fileName: fileName,
-        type: ext.isEmpty ? FileType.any : FileType.custom,
-        allowedExtensions: ext.isEmpty ? null : [ext],
         bytes: bytes,
+        mimeType: mimeType,
+        windowsOptions: WindowsOptions(saveExtensions: extensions),
+        linuxOptions: LinuxOptions(saveExtensions: extensions),
+        darwinOptions: DarwinOptions(saveExtensions: extensions),
       );
-      if (path == null) return null;
-      final target = ext.isNotEmpty && _ext(path).isEmpty ? '$path.$ext' : path;
-      await writeBytes(target, bytes);
-      return target;
+      if (uri == null) return null;
+      final path = uri.toFilePath();
+      await writeBytes(path, bytes);
+      return path;
     }
     await SharePlus.instance.share(
       ShareParams(
@@ -70,7 +73,7 @@ abstract final class FileOutput {
     return dot <= 0 ? '' : base.substring(dot + 1);
   }
 
-  /// file_picker masaüstünde baytları her sürümde yazmıyor; dosyayı her zaman biz yazarız.
+  /// file_picker yazarken `flush` etmez; dosyanın diske indiğinden emin olmak için biz de yazarız.
   static Future<void> writeBytes(String path, Uint8List bytes) =>
       File(path).writeAsBytes(bytes, flush: true);
 }

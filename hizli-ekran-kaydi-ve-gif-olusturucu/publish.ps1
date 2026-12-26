@@ -16,6 +16,9 @@ if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
 if (Get-Process -Name 'EkranKaydi' -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$outDir\*" }) {
     throw 'dist icindeki Ekran Kaydi calisiyor; once uygulamayi kapatin.'
 }
+if (-not (Test-Path 'EkranKaydi\ffmpeg.exe') -or -not (Test-Path 'EkranKaydi\ffprobe.exe')) {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File 'scripts\install-ffmpeg.ps1'
+}
 if (-not (Test-Path 'EkranKaydi\ffmpeg.exe')) {
     Write-Host 'UYARI: EkranKaydi\ffmpeg.exe yok - exe ffmpeg olmadan uretilecek (kullanici: winget install Gyan.FFmpeg).' -ForegroundColor Yellow
 }

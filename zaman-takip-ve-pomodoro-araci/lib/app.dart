@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/theme/app_theme.dart';
@@ -16,14 +16,14 @@ class MyApp extends StatelessWidget {
     final router = GoRouter(
       initialLocation: '/timer',
       routes: [
-        GoRoute(path: '/', redirect: (_, __) => '/timer'),
+        GoRoute(path: '/', redirect: (_, _) => '/timer'),
         ShellRoute(
-          builder: (_, __, child) => AppShell(child: child),
+          builder: (_, _, child) => AppShell(child: child),
           routes: [
-            GoRoute(path: '/timer', builder: (_, __) => const TimerScreen()),
-            GoRoute(path: '/pomodoro', builder: (_, __) => const PomodoroScreen()),
-            GoRoute(path: '/reports', builder: (_, __) => const ReportsScreen()),
-            GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
+            GoRoute(path: '/timer', builder: (_, _) => const TimerScreen()),
+            GoRoute(path: '/pomodoro', builder: (_, _) => const PomodoroScreen()),
+            GoRoute(path: '/reports', builder: (_, _) => const ReportsScreen()),
+            GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
           ],
         ),
       ],

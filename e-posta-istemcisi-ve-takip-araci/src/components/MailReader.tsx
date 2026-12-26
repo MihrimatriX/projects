@@ -35,6 +35,7 @@ export function MailReader({
 }: Props) {
   // HTML gövde script'siz sandbox iframe'de gösterilir; CSP dış kaynakları (izleme pikseli, uzak
   // görsel/CSS/font) engeller — yalnızca gömülü data: görseller ve satır içi stil yüklenir.
+  // allow-popups: bağlantı tıklaması ana sürece ulaşır; pencere açılmaz, tarayıcıya gider (navigationGuard).
   const sandboxHtml = useMemo(() => {
     if (!message?.bodyHtml) return null;
     return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: cid:; style-src 'unsafe-inline'"><base target="_blank"><style>html{background:#fff}body{font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;margin:12px;color:#111827}a{color:#2563eb}img{max-width:100%}</style></head><body>${message.bodyHtml}</body></html>`;
@@ -130,7 +131,7 @@ export function MailReader({
           </div>
         </header>
         {sandboxHtml ? (
-          <iframe className="reader-iframe" sandbox="" title="Mail içeriği" srcDoc={sandboxHtml} />
+          <iframe className="reader-iframe" sandbox="allow-popups" title="Mail içeriği" srcDoc={sandboxHtml} />
         ) : (
           <div className="reader-body">{message.body}</div>
         )}

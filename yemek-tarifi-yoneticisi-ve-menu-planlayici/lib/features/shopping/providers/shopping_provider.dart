@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import '../../../core/shopping_merge.dart';
 import '../../pantry/providers/pantry_provider.dart';
@@ -13,11 +14,15 @@ final shoppingCheckedProvider =
   ShoppingCheckedNotifier.new,
 );
 
-class ShoppingCheckedNotifier extends FamilyAsyncNotifier<Set<String>, String> {
+class ShoppingCheckedNotifier extends AsyncNotifier<Set<String>> {
+  ShoppingCheckedNotifier(this.weekStartKey);
+
+  final String weekStartKey;
+
   ShoppingRepository get _repo => ref.read(shoppingRepositoryProvider);
 
   @override
-  Future<Set<String>> build(String weekStartKey) =>
+  Future<Set<String>> build() =>
       _repo.loadChecked(weekStartKey);
 
   Future<void> toggle(String itemKey, bool checked) async {
@@ -27,12 +32,12 @@ class ShoppingCheckedNotifier extends FamilyAsyncNotifier<Set<String>, String> {
     } else {
       current.remove(itemKey);
     }
-    await _repo.saveChecked(arg, current);
+    await _repo.saveChecked(weekStartKey, current);
     state = AsyncData(current);
   }
 
   Future<void> clearAll() async {
-    await _repo.saveChecked(arg, {});
+    await _repo.saveChecked(weekStartKey, {});
     state = const AsyncData({});
   }
 }

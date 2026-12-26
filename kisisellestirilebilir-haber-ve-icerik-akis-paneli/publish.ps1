@@ -6,7 +6,10 @@
   Veriler: %APPDATA%\Haber Akis Paneli\haber.db (ilk acilista bos sablondan kopyalanir)
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File publish.ps1
+  powershell -ExecutionPolicy Bypass -File publish.ps1 -SkipTests   # birim testleri ve exe dogrulamasi olmadan
 #>
+param([switch]$SkipTests)
+
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 Set-Location $PSScriptRoot
@@ -36,8 +39,10 @@ if (Test-Stale 'package-lock.json' 'node_modules\.package-lock.json') {
     Invoke-Checked npm.cmd ci --no-audit --no-fund
 }
 
-Write-Step 'Birim testleri'
-Invoke-Checked npm.cmd test
+if (-not $SkipTests) {
+    Write-Step 'Birim testleri'
+    Invoke-Checked npm.cmd test
+}
 
 Write-Step 'Ikonlar (assets\app.ico, public\favicon.png)'
 Invoke-Checked npx.cmd playwright install chromium
@@ -47,8 +52,8 @@ Write-Step 'Next.js derleniyor (standalone)'
 $env:NEXT_STANDALONE = '1'
 try { Invoke-Checked npm.cmd run build } finally { Remove-Item Env:NEXT_STANDALONE }
 if (-not (Test-Path '.next\standalone\server.js')) { Stop-WithError '.next\standalone\server.js olusmadi.' }
-if (-not (Test-Path '.next\standalone\node_modules\.prisma\client\query_engine-windows.dll.node')) {
-    Stop-WithError 'Prisma query engine standalone ciktisina girmedi.'
+if (-not (Test-Path '.next\standalone\node_modules\@libsql\win32-x64-msvc\index.node')) {
+    Stop-WithError 'libsql yerel modulu standalone ciktisina girmedi.'
 }
 
 Write-Step 'Sunucu paketi hazirlaniyor'
@@ -56,6 +61,7 @@ if (Test-Path $Stage) { Remove-Item $Stage -Recurse -Force }
 Copy-Item '.next\standalone' $Stage -Recurse
 Copy-Item '.next\static' (Join-Path $Stage '.next\static') -Recurse
 Copy-Item 'public' (Join-Path $Stage 'public') -Recurse
+Remove-Item (Join-Path $Stage '.env') -Force -ErrorAction SilentlyContinue
 Write-Step 'Sablon veritabani olusturuluyor (bos sema; varsayilan feedler ilk acilista eklenir)'
 Invoke-Checked node.exe scripts\create-db.mjs (Join-Path $Stage 'template.db')
 
@@ -82,12 +88,18 @@ Copy-Item (Join-Path $Desktop 'out\win-unpacked\*') $Out -Recurse
 # Sunucu dosyalari (node_modules ve .next dahil) asar disinda durur; kabuk buradan baslatir
 Copy-Item $Stage (Join-Path $Out 'resources\server') -Recurse
 
+# Turbopack paketleri .next\node_modules altinda bu klasore mutlak yollu baglantilarla (junction) gosterir;
+# pakette gercek klasor olmalilar, yoksa exe baska bilgisayarda acilmaz.
+if (Get-ChildItem $Out -Recurse -Force -Attributes ReparsePoint | Where-Object { $_.LinkType }) { Stop-WithError 'Cikti klasorunde baglanti (junction) kaldi; paket tasinamaz.' }
+
 $exes = @(Get-ChildItem $Out -Filter '*.exe' -File)
 if ($exes.Count -ne 1) { Stop-WithError "Cikti klasorunde tam olarak bir exe bekleniyordu, $($exes.Count) bulundu." }
 
-Write-Step 'Paketlenmis exe dogrulaniyor (gecici veri klasoru + yerel fikstur feed)'
-$env:DESKTOP_EXE = $exes[0].FullName
-try { Invoke-Checked npx.cmd playwright test -c playwright.electron.config.ts } finally { Remove-Item Env:DESKTOP_EXE }
+if (-not $SkipTests) {
+    Write-Step 'Paketlenmis exe dogrulaniyor (gecici veri klasoru + yerel fikstur feed)'
+    $env:DESKTOP_EXE = $exes[0].FullName
+    try { Invoke-Checked npx.cmd playwright test -c playwright.electron.config.ts } finally { Remove-Item Env:DESKTOP_EXE }
+}
 
 $size = (Get-ChildItem $Out -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
 Write-Host ""

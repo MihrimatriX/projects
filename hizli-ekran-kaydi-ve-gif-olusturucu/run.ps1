@@ -42,6 +42,9 @@ if (-not (Test-Path 'assets\app.ico') -and (Test-Path 'scripts\generate-icon.ps1
     & powershell -NoProfile -ExecutionPolicy Bypass -File 'scripts\generate-icon.ps1'
     if ($LASTEXITCODE -ne 0) { Fail 'Ikon uretimi basarisiz.' }
 }
+if (-not (Test-Path 'EkranKaydi\ffmpeg.exe') -or -not (Test-Path 'EkranKaydi\ffprobe.exe')) {
+    & powershell -NoProfile -ExecutionPolicy Bypass -File 'scripts\install-ffmpeg.ps1'
+}
 foreach ($bin in 'ffmpeg.exe', 'ffprobe.exe') {
     if (-not (Test-Path "EkranKaydi\$bin")) {
         Write-Host "UYARI: EkranKaydi\$bin bulunamadi - PATH'te ffmpeg yoksa kayit calismaz. Kurulum: winget install Gyan.FFmpeg" -ForegroundColor Yellow

@@ -11,32 +11,53 @@ class $FeedsTable extends Feeds with TableInfo<$FeedsTable, Feed> {
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
-      'title', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _urlMeta = const VerificationMeta('url');
   @override
   late final GeneratedColumn<String> url = GeneratedColumn<String>(
-      'url', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _imageUrlMeta =
-      const VerificationMeta('imageUrl');
+    'url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _imageUrlMeta = const VerificationMeta(
+    'imageUrl',
+  );
   @override
   late final GeneratedColumn<String> imageUrl = GeneratedColumn<String>(
-      'image_url', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _addedAtMeta =
-      const VerificationMeta('addedAt');
+    'image_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
-      'added_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
   @override
   List<GeneratedColumn> get $columns => [id, title, url, imageUrl, addedAt];
   @override
@@ -45,8 +66,10 @@ class $FeedsTable extends Feeds with TableInfo<$FeedsTable, Feed> {
   String get actualTableName => $name;
   static const String $name = 'feeds';
   @override
-  VerificationContext validateIntegrity(Insertable<Feed> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<Feed> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -56,23 +79,31 @@ class $FeedsTable extends Feeds with TableInfo<$FeedsTable, Feed> {
     }
     if (data.containsKey('title')) {
       context.handle(
-          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
     if (data.containsKey('url')) {
       context.handle(
-          _urlMeta, url.isAcceptableOrUnknown(data['url']!, _urlMeta));
+        _urlMeta,
+        url.isAcceptableOrUnknown(data['url']!, _urlMeta),
+      );
     } else if (isInserting) {
       context.missing(_urlMeta);
     }
     if (data.containsKey('image_url')) {
-      context.handle(_imageUrlMeta,
-          imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta));
+      context.handle(
+        _imageUrlMeta,
+        imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta),
+      );
     }
     if (data.containsKey('added_at')) {
-      context.handle(_addedAtMeta,
-          addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta));
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
     }
     return context;
   }
@@ -83,16 +114,26 @@ class $FeedsTable extends Feeds with TableInfo<$FeedsTable, Feed> {
   Feed map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Feed(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      title: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
-      url: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}url'])!,
-      imageUrl: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}image_url']),
-      addedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}added_at'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      url: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}url'],
+      )!,
+      imageUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_url'],
+      ),
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      )!,
     );
   }
 
@@ -108,12 +149,13 @@ class Feed extends DataClass implements Insertable<Feed> {
   final String url;
   final String? imageUrl;
   final DateTime addedAt;
-  const Feed(
-      {required this.id,
-      required this.title,
-      required this.url,
-      this.imageUrl,
-      required this.addedAt});
+  const Feed({
+    required this.id,
+    required this.title,
+    required this.url,
+    this.imageUrl,
+    required this.addedAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -139,8 +181,10 @@ class Feed extends DataClass implements Insertable<Feed> {
     );
   }
 
-  factory Feed.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory Feed.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Feed(
       id: serializer.fromJson<String>(json['id']),
@@ -162,19 +206,19 @@ class Feed extends DataClass implements Insertable<Feed> {
     };
   }
 
-  Feed copyWith(
-          {String? id,
-          String? title,
-          String? url,
-          Value<String?> imageUrl = const Value.absent(),
-          DateTime? addedAt}) =>
-      Feed(
-        id: id ?? this.id,
-        title: title ?? this.title,
-        url: url ?? this.url,
-        imageUrl: imageUrl.present ? imageUrl.value : this.imageUrl,
-        addedAt: addedAt ?? this.addedAt,
-      );
+  Feed copyWith({
+    String? id,
+    String? title,
+    String? url,
+    Value<String?> imageUrl = const Value.absent(),
+    DateTime? addedAt,
+  }) => Feed(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    url: url ?? this.url,
+    imageUrl: imageUrl.present ? imageUrl.value : this.imageUrl,
+    addedAt: addedAt ?? this.addedAt,
+  );
   Feed copyWithCompanion(FeedsCompanion data) {
     return Feed(
       id: data.id.present ? data.id.value : this.id,
@@ -232,9 +276,9 @@ class FeedsCompanion extends UpdateCompanion<Feed> {
     this.imageUrl = const Value.absent(),
     this.addedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        title = Value(title),
-        url = Value(url);
+  }) : id = Value(id),
+       title = Value(title),
+       url = Value(url);
   static Insertable<Feed> custom({
     Expression<String>? id,
     Expression<String>? title,
@@ -253,13 +297,14 @@ class FeedsCompanion extends UpdateCompanion<Feed> {
     });
   }
 
-  FeedsCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? title,
-      Value<String>? url,
-      Value<String?>? imageUrl,
-      Value<DateTime>? addedAt,
-      Value<int>? rowid}) {
+  FeedsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String>? url,
+    Value<String?>? imageUrl,
+    Value<DateTime>? addedAt,
+    Value<int>? rowid,
+  }) {
     return FeedsCompanion(
       id: id ?? this.id,
       title: title ?? this.title,
@@ -313,145 +358,215 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $EpisodesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _audioUrlMeta =
-      const VerificationMeta('audioUrl');
+  static const VerificationMeta _audioUrlMeta = const VerificationMeta(
+    'audioUrl',
+  );
   @override
   late final GeneratedColumn<String> audioUrl = GeneratedColumn<String>(
-      'audio_url', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'audio_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _feedIdMeta = const VerificationMeta('feedId');
   @override
   late final GeneratedColumn<String> feedId = GeneratedColumn<String>(
-      'feed_id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: true,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'REFERENCES feeds (id) ON DELETE CASCADE'));
+    'feed_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES feeds (id) ON DELETE CASCADE',
+    ),
+  );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
-      'title', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _descriptionMeta =
-      const VerificationMeta('description');
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
   @override
   late final GeneratedColumn<String> description = GeneratedColumn<String>(
-      'description', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _publishedMeta =
-      const VerificationMeta('published');
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _publishedMeta = const VerificationMeta(
+    'published',
+  );
   @override
   late final GeneratedColumn<DateTime> published = GeneratedColumn<DateTime>(
-      'published', aliasedName, true,
-      type: DriftSqlType.dateTime, requiredDuringInsert: false);
-  static const VerificationMeta _durationMsMeta =
-      const VerificationMeta('durationMs');
+    'published',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _durationMsMeta = const VerificationMeta(
+    'durationMs',
+  );
   @override
   late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
-      'duration_ms', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _sortOrderMeta =
-      const VerificationMeta('sortOrder');
+    'duration_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
   @override
   late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
-      'sort_order', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _fetchedAtMeta =
-      const VerificationMeta('fetchedAt');
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
+    'fetchedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
-      'fetched_at', aliasedName, false,
-      type: DriftSqlType.dateTime, requiredDuringInsert: true);
-  static const VerificationMeta _localPathMeta =
-      const VerificationMeta('localPath');
+    'fetched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _localPathMeta = const VerificationMeta(
+    'localPath',
+  );
   @override
   late final GeneratedColumn<String> localPath = GeneratedColumn<String>(
-      'local_path', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _chaptersJsonMeta =
-      const VerificationMeta('chaptersJson');
+    'local_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chaptersJsonMeta = const VerificationMeta(
+    'chaptersJson',
+  );
   @override
   late final GeneratedColumn<String> chaptersJson = GeneratedColumn<String>(
-      'chapters_json', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'chapters_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        audioUrl,
-        feedId,
-        title,
-        description,
-        published,
-        durationMs,
-        sortOrder,
-        fetchedAt,
-        localPath,
-        chaptersJson
-      ];
+    audioUrl,
+    feedId,
+    title,
+    description,
+    published,
+    durationMs,
+    sortOrder,
+    fetchedAt,
+    localPath,
+    chaptersJson,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'episodes';
   @override
-  VerificationContext validateIntegrity(Insertable<Episode> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<Episode> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('audio_url')) {
-      context.handle(_audioUrlMeta,
-          audioUrl.isAcceptableOrUnknown(data['audio_url']!, _audioUrlMeta));
+      context.handle(
+        _audioUrlMeta,
+        audioUrl.isAcceptableOrUnknown(data['audio_url']!, _audioUrlMeta),
+      );
     } else if (isInserting) {
       context.missing(_audioUrlMeta);
     }
     if (data.containsKey('feed_id')) {
-      context.handle(_feedIdMeta,
-          feedId.isAcceptableOrUnknown(data['feed_id']!, _feedIdMeta));
+      context.handle(
+        _feedIdMeta,
+        feedId.isAcceptableOrUnknown(data['feed_id']!, _feedIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_feedIdMeta);
     }
     if (data.containsKey('title')) {
       context.handle(
-          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
     if (data.containsKey('description')) {
       context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
           _descriptionMeta,
-          description.isAcceptableOrUnknown(
-              data['description']!, _descriptionMeta));
+        ),
+      );
     }
     if (data.containsKey('published')) {
-      context.handle(_publishedMeta,
-          published.isAcceptableOrUnknown(data['published']!, _publishedMeta));
+      context.handle(
+        _publishedMeta,
+        published.isAcceptableOrUnknown(data['published']!, _publishedMeta),
+      );
     }
     if (data.containsKey('duration_ms')) {
       context.handle(
-          _durationMsMeta,
-          durationMs.isAcceptableOrUnknown(
-              data['duration_ms']!, _durationMsMeta));
+        _durationMsMeta,
+        durationMs.isAcceptableOrUnknown(data['duration_ms']!, _durationMsMeta),
+      );
     }
     if (data.containsKey('sort_order')) {
-      context.handle(_sortOrderMeta,
-          sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta));
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
     } else if (isInserting) {
       context.missing(_sortOrderMeta);
     }
     if (data.containsKey('fetched_at')) {
-      context.handle(_fetchedAtMeta,
-          fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta));
+      context.handle(
+        _fetchedAtMeta,
+        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_fetchedAtMeta);
     }
     if (data.containsKey('local_path')) {
-      context.handle(_localPathMeta,
-          localPath.isAcceptableOrUnknown(data['local_path']!, _localPathMeta));
+      context.handle(
+        _localPathMeta,
+        localPath.isAcceptableOrUnknown(data['local_path']!, _localPathMeta),
+      );
     }
     if (data.containsKey('chapters_json')) {
       context.handle(
+        _chaptersJsonMeta,
+        chaptersJson.isAcceptableOrUnknown(
+          data['chapters_json']!,
           _chaptersJsonMeta,
-          chaptersJson.isAcceptableOrUnknown(
-              data['chapters_json']!, _chaptersJsonMeta));
+        ),
+      );
     }
     return context;
   }
@@ -462,26 +577,46 @@ class $EpisodesTable extends Episodes with TableInfo<$EpisodesTable, Episode> {
   Episode map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Episode(
-      audioUrl: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}audio_url'])!,
-      feedId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}feed_id'])!,
-      title: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
-      description: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}description']),
-      published: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}published']),
-      durationMs: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}duration_ms']),
-      sortOrder: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}sort_order'])!,
-      fetchedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}fetched_at'])!,
-      localPath: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}local_path']),
-      chaptersJson: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}chapters_json']),
+      audioUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}audio_url'],
+      )!,
+      feedId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}feed_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      published: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}published'],
+      ),
+      durationMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_ms'],
+      ),
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fetched_at'],
+      )!,
+      localPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_path'],
+      ),
+      chaptersJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chapters_json'],
+      ),
     );
   }
 
@@ -502,17 +637,18 @@ class Episode extends DataClass implements Insertable<Episode> {
   final DateTime fetchedAt;
   final String? localPath;
   final String? chaptersJson;
-  const Episode(
-      {required this.audioUrl,
-      required this.feedId,
-      required this.title,
-      this.description,
-      this.published,
-      this.durationMs,
-      required this.sortOrder,
-      required this.fetchedAt,
-      this.localPath,
-      this.chaptersJson});
+  const Episode({
+    required this.audioUrl,
+    required this.feedId,
+    required this.title,
+    this.description,
+    this.published,
+    this.durationMs,
+    required this.sortOrder,
+    required this.fetchedAt,
+    this.localPath,
+    this.chaptersJson,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -564,8 +700,10 @@ class Episode extends DataClass implements Insertable<Episode> {
     );
   }
 
-  factory Episode.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory Episode.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Episode(
       audioUrl: serializer.fromJson<String>(json['audioUrl']),
@@ -597,40 +735,41 @@ class Episode extends DataClass implements Insertable<Episode> {
     };
   }
 
-  Episode copyWith(
-          {String? audioUrl,
-          String? feedId,
-          String? title,
-          Value<String?> description = const Value.absent(),
-          Value<DateTime?> published = const Value.absent(),
-          Value<int?> durationMs = const Value.absent(),
-          int? sortOrder,
-          DateTime? fetchedAt,
-          Value<String?> localPath = const Value.absent(),
-          Value<String?> chaptersJson = const Value.absent()}) =>
-      Episode(
-        audioUrl: audioUrl ?? this.audioUrl,
-        feedId: feedId ?? this.feedId,
-        title: title ?? this.title,
-        description: description.present ? description.value : this.description,
-        published: published.present ? published.value : this.published,
-        durationMs: durationMs.present ? durationMs.value : this.durationMs,
-        sortOrder: sortOrder ?? this.sortOrder,
-        fetchedAt: fetchedAt ?? this.fetchedAt,
-        localPath: localPath.present ? localPath.value : this.localPath,
-        chaptersJson:
-            chaptersJson.present ? chaptersJson.value : this.chaptersJson,
-      );
+  Episode copyWith({
+    String? audioUrl,
+    String? feedId,
+    String? title,
+    Value<String?> description = const Value.absent(),
+    Value<DateTime?> published = const Value.absent(),
+    Value<int?> durationMs = const Value.absent(),
+    int? sortOrder,
+    DateTime? fetchedAt,
+    Value<String?> localPath = const Value.absent(),
+    Value<String?> chaptersJson = const Value.absent(),
+  }) => Episode(
+    audioUrl: audioUrl ?? this.audioUrl,
+    feedId: feedId ?? this.feedId,
+    title: title ?? this.title,
+    description: description.present ? description.value : this.description,
+    published: published.present ? published.value : this.published,
+    durationMs: durationMs.present ? durationMs.value : this.durationMs,
+    sortOrder: sortOrder ?? this.sortOrder,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+    localPath: localPath.present ? localPath.value : this.localPath,
+    chaptersJson: chaptersJson.present ? chaptersJson.value : this.chaptersJson,
+  );
   Episode copyWithCompanion(EpisodesCompanion data) {
     return Episode(
       audioUrl: data.audioUrl.present ? data.audioUrl.value : this.audioUrl,
       feedId: data.feedId.present ? data.feedId.value : this.feedId,
       title: data.title.present ? data.title.value : this.title,
-      description:
-          data.description.present ? data.description.value : this.description,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
       published: data.published.present ? data.published.value : this.published,
-      durationMs:
-          data.durationMs.present ? data.durationMs.value : this.durationMs,
+      durationMs: data.durationMs.present
+          ? data.durationMs.value
+          : this.durationMs,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
       localPath: data.localPath.present ? data.localPath.value : this.localPath,
@@ -658,8 +797,18 @@ class Episode extends DataClass implements Insertable<Episode> {
   }
 
   @override
-  int get hashCode => Object.hash(audioUrl, feedId, title, description,
-      published, durationMs, sortOrder, fetchedAt, localPath, chaptersJson);
+  int get hashCode => Object.hash(
+    audioUrl,
+    feedId,
+    title,
+    description,
+    published,
+    durationMs,
+    sortOrder,
+    fetchedAt,
+    localPath,
+    chaptersJson,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -713,11 +862,11 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     this.localPath = const Value.absent(),
     this.chaptersJson = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : audioUrl = Value(audioUrl),
-        feedId = Value(feedId),
-        title = Value(title),
-        sortOrder = Value(sortOrder),
-        fetchedAt = Value(fetchedAt);
+  }) : audioUrl = Value(audioUrl),
+       feedId = Value(feedId),
+       title = Value(title),
+       sortOrder = Value(sortOrder),
+       fetchedAt = Value(fetchedAt);
   static Insertable<Episode> custom({
     Expression<String>? audioUrl,
     Expression<String>? feedId,
@@ -746,18 +895,19 @@ class EpisodesCompanion extends UpdateCompanion<Episode> {
     });
   }
 
-  EpisodesCompanion copyWith(
-      {Value<String>? audioUrl,
-      Value<String>? feedId,
-      Value<String>? title,
-      Value<String?>? description,
-      Value<DateTime?>? published,
-      Value<int?>? durationMs,
-      Value<int>? sortOrder,
-      Value<DateTime>? fetchedAt,
-      Value<String?>? localPath,
-      Value<String?>? chaptersJson,
-      Value<int>? rowid}) {
+  EpisodesCompanion copyWith({
+    Value<String>? audioUrl,
+    Value<String>? feedId,
+    Value<String>? title,
+    Value<String?>? description,
+    Value<DateTime?>? published,
+    Value<int?>? durationMs,
+    Value<int>? sortOrder,
+    Value<DateTime>? fetchedAt,
+    Value<String?>? localPath,
+    Value<String?>? chaptersJson,
+    Value<int>? rowid,
+  }) {
     return EpisodesCompanion(
       audioUrl: audioUrl ?? this.audioUrl,
       feedId: feedId ?? this.feedId,
@@ -837,39 +987,62 @@ class $PlaybackPositionsTableTable extends PlaybackPositionsTable
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $PlaybackPositionsTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _audioUrlMeta =
-      const VerificationMeta('audioUrl');
+  static const VerificationMeta _audioUrlMeta = const VerificationMeta(
+    'audioUrl',
+  );
   @override
   late final GeneratedColumn<String> audioUrl = GeneratedColumn<String>(
-      'audio_url', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _positionMsMeta =
-      const VerificationMeta('positionMs');
+    'audio_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMsMeta = const VerificationMeta(
+    'positionMs',
+  );
   @override
   late final GeneratedColumn<int> positionMs = GeneratedColumn<int>(
-      'position_ms', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _completedMeta =
-      const VerificationMeta('completed');
+    'position_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _completedMeta = const VerificationMeta(
+    'completed',
+  );
   @override
   late final GeneratedColumn<bool> completed = GeneratedColumn<bool>(
-      'completed', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("completed" IN (0, 1))'),
-      defaultValue: const Constant(false));
-  static const VerificationMeta _updatedAtMeta =
-      const VerificationMeta('updatedAt');
+    'completed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("completed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-      'updated_at', aliasedName, false,
-      type: DriftSqlType.dateTime,
-      requiredDuringInsert: false,
-      defaultValue: currentDateAndTime);
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
   @override
-  List<GeneratedColumn> get $columns =>
-      [audioUrl, positionMs, completed, updatedAt];
+  List<GeneratedColumn> get $columns => [
+    audioUrl,
+    positionMs,
+    completed,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -877,31 +1050,38 @@ class $PlaybackPositionsTableTable extends PlaybackPositionsTable
   static const String $name = 'playback_positions_table';
   @override
   VerificationContext validateIntegrity(
-      Insertable<PlaybackPositionsTableData> instance,
-      {bool isInserting = false}) {
+    Insertable<PlaybackPositionsTableData> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('audio_url')) {
-      context.handle(_audioUrlMeta,
-          audioUrl.isAcceptableOrUnknown(data['audio_url']!, _audioUrlMeta));
+      context.handle(
+        _audioUrlMeta,
+        audioUrl.isAcceptableOrUnknown(data['audio_url']!, _audioUrlMeta),
+      );
     } else if (isInserting) {
       context.missing(_audioUrlMeta);
     }
     if (data.containsKey('position_ms')) {
       context.handle(
-          _positionMsMeta,
-          positionMs.isAcceptableOrUnknown(
-              data['position_ms']!, _positionMsMeta));
+        _positionMsMeta,
+        positionMs.isAcceptableOrUnknown(data['position_ms']!, _positionMsMeta),
+      );
     } else if (isInserting) {
       context.missing(_positionMsMeta);
     }
     if (data.containsKey('completed')) {
-      context.handle(_completedMeta,
-          completed.isAcceptableOrUnknown(data['completed']!, _completedMeta));
+      context.handle(
+        _completedMeta,
+        completed.isAcceptableOrUnknown(data['completed']!, _completedMeta),
+      );
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta,
-          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     }
     return context;
   }
@@ -909,18 +1089,28 @@ class $PlaybackPositionsTableTable extends PlaybackPositionsTable
   @override
   Set<GeneratedColumn> get $primaryKey => {audioUrl};
   @override
-  PlaybackPositionsTableData map(Map<String, dynamic> data,
-      {String? tablePrefix}) {
+  PlaybackPositionsTableData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PlaybackPositionsTableData(
-      audioUrl: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}audio_url'])!,
-      positionMs: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}position_ms'])!,
-      completed: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}completed'])!,
-      updatedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+      audioUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}audio_url'],
+      )!,
+      positionMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position_ms'],
+      )!,
+      completed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}completed'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -936,11 +1126,12 @@ class PlaybackPositionsTableData extends DataClass
   final int positionMs;
   final bool completed;
   final DateTime updatedAt;
-  const PlaybackPositionsTableData(
-      {required this.audioUrl,
-      required this.positionMs,
-      required this.completed,
-      required this.updatedAt});
+  const PlaybackPositionsTableData({
+    required this.audioUrl,
+    required this.positionMs,
+    required this.completed,
+    required this.updatedAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -960,8 +1151,10 @@ class PlaybackPositionsTableData extends DataClass
     );
   }
 
-  factory PlaybackPositionsTableData.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory PlaybackPositionsTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PlaybackPositionsTableData(
       audioUrl: serializer.fromJson<String>(json['audioUrl']),
@@ -981,23 +1174,25 @@ class PlaybackPositionsTableData extends DataClass
     };
   }
 
-  PlaybackPositionsTableData copyWith(
-          {String? audioUrl,
-          int? positionMs,
-          bool? completed,
-          DateTime? updatedAt}) =>
-      PlaybackPositionsTableData(
-        audioUrl: audioUrl ?? this.audioUrl,
-        positionMs: positionMs ?? this.positionMs,
-        completed: completed ?? this.completed,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  PlaybackPositionsTableData copyWith({
+    String? audioUrl,
+    int? positionMs,
+    bool? completed,
+    DateTime? updatedAt,
+  }) => PlaybackPositionsTableData(
+    audioUrl: audioUrl ?? this.audioUrl,
+    positionMs: positionMs ?? this.positionMs,
+    completed: completed ?? this.completed,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
   PlaybackPositionsTableData copyWithCompanion(
-      PlaybackPositionsTableCompanion data) {
+    PlaybackPositionsTableCompanion data,
+  ) {
     return PlaybackPositionsTableData(
       audioUrl: data.audioUrl.present ? data.audioUrl.value : this.audioUrl,
-      positionMs:
-          data.positionMs.present ? data.positionMs.value : this.positionMs,
+      positionMs: data.positionMs.present
+          ? data.positionMs.value
+          : this.positionMs,
       completed: data.completed.present ? data.completed.value : this.completed,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -1046,8 +1241,8 @@ class PlaybackPositionsTableCompanion
     this.completed = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : audioUrl = Value(audioUrl),
-        positionMs = Value(positionMs);
+  }) : audioUrl = Value(audioUrl),
+       positionMs = Value(positionMs);
   static Insertable<PlaybackPositionsTableData> custom({
     Expression<String>? audioUrl,
     Expression<int>? positionMs,
@@ -1064,12 +1259,13 @@ class PlaybackPositionsTableCompanion
     });
   }
 
-  PlaybackPositionsTableCompanion copyWith(
-      {Value<String>? audioUrl,
-      Value<int>? positionMs,
-      Value<bool>? completed,
-      Value<DateTime>? updatedAt,
-      Value<int>? rowid}) {
+  PlaybackPositionsTableCompanion copyWith({
+    Value<String>? audioUrl,
+    Value<int>? positionMs,
+    Value<bool>? completed,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
     return PlaybackPositionsTableCompanion(
       audioUrl: audioUrl ?? this.audioUrl,
       positionMs: positionMs ?? this.positionMs,
@@ -1122,120 +1318,175 @@ class $PlayQueueTableTable extends PlayQueueTable
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
-      'id', aliasedName, false,
-      hasAutoIncrement: true,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
-  static const VerificationMeta _audioUrlMeta =
-      const VerificationMeta('audioUrl');
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _audioUrlMeta = const VerificationMeta(
+    'audioUrl',
+  );
   @override
   late final GeneratedColumn<String> audioUrl = GeneratedColumn<String>(
-      'audio_url', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _episodeTitleMeta =
-      const VerificationMeta('episodeTitle');
+    'audio_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _episodeTitleMeta = const VerificationMeta(
+    'episodeTitle',
+  );
   @override
   late final GeneratedColumn<String> episodeTitle = GeneratedColumn<String>(
-      'episode_title', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _podcastTitleMeta =
-      const VerificationMeta('podcastTitle');
+    'episode_title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _podcastTitleMeta = const VerificationMeta(
+    'podcastTitle',
+  );
   @override
   late final GeneratedColumn<String> podcastTitle = GeneratedColumn<String>(
-      'podcast_title', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'podcast_title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _feedIdMeta = const VerificationMeta('feedId');
   @override
   late final GeneratedColumn<String> feedId = GeneratedColumn<String>(
-      'feed_id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _durationMsMeta =
-      const VerificationMeta('durationMs');
+    'feed_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _durationMsMeta = const VerificationMeta(
+    'durationMs',
+  );
   @override
   late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
-      'duration_ms', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _localPathMeta =
-      const VerificationMeta('localPath');
+    'duration_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _localPathMeta = const VerificationMeta(
+    'localPath',
+  );
   @override
   late final GeneratedColumn<String> localPath = GeneratedColumn<String>(
-      'local_path', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _chaptersJsonMeta =
-      const VerificationMeta('chaptersJson');
+    'local_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chaptersJsonMeta = const VerificationMeta(
+    'chaptersJson',
+  );
   @override
   late final GeneratedColumn<String> chaptersJson = GeneratedColumn<String>(
-      'chapters_json', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'chapters_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        audioUrl,
-        episodeTitle,
-        podcastTitle,
-        feedId,
-        durationMs,
-        localPath,
-        chaptersJson
-      ];
+    id,
+    audioUrl,
+    episodeTitle,
+    podcastTitle,
+    feedId,
+    durationMs,
+    localPath,
+    chaptersJson,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'play_queue_table';
   @override
-  VerificationContext validateIntegrity(Insertable<PlayQueueTableData> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<PlayQueueTableData> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('audio_url')) {
-      context.handle(_audioUrlMeta,
-          audioUrl.isAcceptableOrUnknown(data['audio_url']!, _audioUrlMeta));
+      context.handle(
+        _audioUrlMeta,
+        audioUrl.isAcceptableOrUnknown(data['audio_url']!, _audioUrlMeta),
+      );
     } else if (isInserting) {
       context.missing(_audioUrlMeta);
     }
     if (data.containsKey('episode_title')) {
       context.handle(
+        _episodeTitleMeta,
+        episodeTitle.isAcceptableOrUnknown(
+          data['episode_title']!,
           _episodeTitleMeta,
-          episodeTitle.isAcceptableOrUnknown(
-              data['episode_title']!, _episodeTitleMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_episodeTitleMeta);
     }
     if (data.containsKey('podcast_title')) {
       context.handle(
+        _podcastTitleMeta,
+        podcastTitle.isAcceptableOrUnknown(
+          data['podcast_title']!,
           _podcastTitleMeta,
-          podcastTitle.isAcceptableOrUnknown(
-              data['podcast_title']!, _podcastTitleMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_podcastTitleMeta);
     }
     if (data.containsKey('feed_id')) {
-      context.handle(_feedIdMeta,
-          feedId.isAcceptableOrUnknown(data['feed_id']!, _feedIdMeta));
+      context.handle(
+        _feedIdMeta,
+        feedId.isAcceptableOrUnknown(data['feed_id']!, _feedIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_feedIdMeta);
     }
     if (data.containsKey('duration_ms')) {
       context.handle(
-          _durationMsMeta,
-          durationMs.isAcceptableOrUnknown(
-              data['duration_ms']!, _durationMsMeta));
+        _durationMsMeta,
+        durationMs.isAcceptableOrUnknown(data['duration_ms']!, _durationMsMeta),
+      );
     }
     if (data.containsKey('local_path')) {
-      context.handle(_localPathMeta,
-          localPath.isAcceptableOrUnknown(data['local_path']!, _localPathMeta));
+      context.handle(
+        _localPathMeta,
+        localPath.isAcceptableOrUnknown(data['local_path']!, _localPathMeta),
+      );
     }
     if (data.containsKey('chapters_json')) {
       context.handle(
+        _chaptersJsonMeta,
+        chaptersJson.isAcceptableOrUnknown(
+          data['chapters_json']!,
           _chaptersJsonMeta,
-          chaptersJson.isAcceptableOrUnknown(
-              data['chapters_json']!, _chaptersJsonMeta));
+        ),
+      );
     }
     return context;
   }
@@ -1246,22 +1497,38 @@ class $PlayQueueTableTable extends PlayQueueTable
   PlayQueueTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PlayQueueTableData(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
-      audioUrl: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}audio_url'])!,
-      episodeTitle: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}episode_title'])!,
-      podcastTitle: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}podcast_title'])!,
-      feedId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}feed_id'])!,
-      durationMs: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}duration_ms']),
-      localPath: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}local_path']),
-      chaptersJson: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}chapters_json']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      audioUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}audio_url'],
+      )!,
+      episodeTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}episode_title'],
+      )!,
+      podcastTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}podcast_title'],
+      )!,
+      feedId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}feed_id'],
+      )!,
+      durationMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_ms'],
+      ),
+      localPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_path'],
+      ),
+      chaptersJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chapters_json'],
+      ),
     );
   }
 
@@ -1281,15 +1548,16 @@ class PlayQueueTableData extends DataClass
   final int? durationMs;
   final String? localPath;
   final String? chaptersJson;
-  const PlayQueueTableData(
-      {required this.id,
-      required this.audioUrl,
-      required this.episodeTitle,
-      required this.podcastTitle,
-      required this.feedId,
-      this.durationMs,
-      this.localPath,
-      this.chaptersJson});
+  const PlayQueueTableData({
+    required this.id,
+    required this.audioUrl,
+    required this.episodeTitle,
+    required this.podcastTitle,
+    required this.feedId,
+    this.durationMs,
+    this.localPath,
+    this.chaptersJson,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1329,8 +1597,10 @@ class PlayQueueTableData extends DataClass
     );
   }
 
-  factory PlayQueueTableData.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory PlayQueueTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PlayQueueTableData(
       id: serializer.fromJson<int>(json['id']),
@@ -1358,26 +1628,25 @@ class PlayQueueTableData extends DataClass
     };
   }
 
-  PlayQueueTableData copyWith(
-          {int? id,
-          String? audioUrl,
-          String? episodeTitle,
-          String? podcastTitle,
-          String? feedId,
-          Value<int?> durationMs = const Value.absent(),
-          Value<String?> localPath = const Value.absent(),
-          Value<String?> chaptersJson = const Value.absent()}) =>
-      PlayQueueTableData(
-        id: id ?? this.id,
-        audioUrl: audioUrl ?? this.audioUrl,
-        episodeTitle: episodeTitle ?? this.episodeTitle,
-        podcastTitle: podcastTitle ?? this.podcastTitle,
-        feedId: feedId ?? this.feedId,
-        durationMs: durationMs.present ? durationMs.value : this.durationMs,
-        localPath: localPath.present ? localPath.value : this.localPath,
-        chaptersJson:
-            chaptersJson.present ? chaptersJson.value : this.chaptersJson,
-      );
+  PlayQueueTableData copyWith({
+    int? id,
+    String? audioUrl,
+    String? episodeTitle,
+    String? podcastTitle,
+    String? feedId,
+    Value<int?> durationMs = const Value.absent(),
+    Value<String?> localPath = const Value.absent(),
+    Value<String?> chaptersJson = const Value.absent(),
+  }) => PlayQueueTableData(
+    id: id ?? this.id,
+    audioUrl: audioUrl ?? this.audioUrl,
+    episodeTitle: episodeTitle ?? this.episodeTitle,
+    podcastTitle: podcastTitle ?? this.podcastTitle,
+    feedId: feedId ?? this.feedId,
+    durationMs: durationMs.present ? durationMs.value : this.durationMs,
+    localPath: localPath.present ? localPath.value : this.localPath,
+    chaptersJson: chaptersJson.present ? chaptersJson.value : this.chaptersJson,
+  );
   PlayQueueTableData copyWithCompanion(PlayQueueTableCompanion data) {
     return PlayQueueTableData(
       id: data.id.present ? data.id.value : this.id,
@@ -1389,8 +1658,9 @@ class PlayQueueTableData extends DataClass
           ? data.podcastTitle.value
           : this.podcastTitle,
       feedId: data.feedId.present ? data.feedId.value : this.feedId,
-      durationMs:
-          data.durationMs.present ? data.durationMs.value : this.durationMs,
+      durationMs: data.durationMs.present
+          ? data.durationMs.value
+          : this.durationMs,
       localPath: data.localPath.present ? data.localPath.value : this.localPath,
       chaptersJson: data.chaptersJson.present
           ? data.chaptersJson.value
@@ -1414,8 +1684,16 @@ class PlayQueueTableData extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(id, audioUrl, episodeTitle, podcastTitle,
-      feedId, durationMs, localPath, chaptersJson);
+  int get hashCode => Object.hash(
+    id,
+    audioUrl,
+    episodeTitle,
+    podcastTitle,
+    feedId,
+    durationMs,
+    localPath,
+    chaptersJson,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1458,10 +1736,10 @@ class PlayQueueTableCompanion extends UpdateCompanion<PlayQueueTableData> {
     this.durationMs = const Value.absent(),
     this.localPath = const Value.absent(),
     this.chaptersJson = const Value.absent(),
-  })  : audioUrl = Value(audioUrl),
-        episodeTitle = Value(episodeTitle),
-        podcastTitle = Value(podcastTitle),
-        feedId = Value(feedId);
+  }) : audioUrl = Value(audioUrl),
+       episodeTitle = Value(episodeTitle),
+       podcastTitle = Value(podcastTitle),
+       feedId = Value(feedId);
   static Insertable<PlayQueueTableData> custom({
     Expression<int>? id,
     Expression<String>? audioUrl,
@@ -1484,15 +1762,16 @@ class PlayQueueTableCompanion extends UpdateCompanion<PlayQueueTableData> {
     });
   }
 
-  PlayQueueTableCompanion copyWith(
-      {Value<int>? id,
-      Value<String>? audioUrl,
-      Value<String>? episodeTitle,
-      Value<String>? podcastTitle,
-      Value<String>? feedId,
-      Value<int?>? durationMs,
-      Value<String?>? localPath,
-      Value<String?>? chaptersJson}) {
+  PlayQueueTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? audioUrl,
+    Value<String>? episodeTitle,
+    Value<String>? podcastTitle,
+    Value<String>? feedId,
+    Value<int?>? durationMs,
+    Value<String?>? localPath,
+    Value<String?>? chaptersJson,
+  }) {
     return PlayQueueTableCompanion(
       id: id ?? this.id,
       audioUrl: audioUrl ?? this.audioUrl,
@@ -1563,20 +1842,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [feeds, episodes, playbackPositionsTable, playQueueTable];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    feeds,
+    episodes,
+    playbackPositionsTable,
+    playQueueTable,
+  ];
   @override
-  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
-        [
-          WritePropagation(
-            on: TableUpdateQuery.onTableName('feeds',
-                limitUpdateKind: UpdateKind.delete),
-            result: [
-              TableUpdate('episodes', kind: UpdateKind.delete),
-            ],
-          ),
-        ],
-      );
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'feeds',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('episodes', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$FeedsTableCreateCompanionBuilder = FeedsCompanion Function({
@@ -1601,17 +1882,22 @@ final class $$FeedsTableReferences
   $$FeedsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$EpisodesTable, List<Episode>> _episodesRefsTable(
-          _$AppDatabase db) =>
-      MultiTypedResultKey.fromTable(db.episodes,
-          aliasName: $_aliasNameGenerator(db.feeds.id, db.episodes.feedId));
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.episodes,
+    aliasName: 'feeds__id__episodes__feed_id',
+  );
 
   $$EpisodesTableProcessedTableManager get episodesRefs {
-    final manager = $$EpisodesTableTableManager($_db, $_db.episodes)
-        .filter((f) => f.feedId.id.sqlEquals($_itemColumn<String>('id')!));
+    final manager = $$EpisodesTableTableManager(
+      $_db,
+      $_db.episodes,
+    ).filter((f) => f.feedId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_episodesRefsTable($_db));
     return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: cache));
+      manager.$state.copyWith(prefetchedData: cache),
+    );
   }
 }
 
@@ -1624,38 +1910,52 @@ class $$FeedsTableFilterComposer extends Composer<_$AppDatabase, $FeedsTable> {
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get title => $composableBuilder(
-      column: $table.title, builder: (column) => ColumnFilters(column));
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get url => $composableBuilder(
-      column: $table.url, builder: (column) => ColumnFilters(column));
+    column: $table.url,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get imageUrl => $composableBuilder(
-      column: $table.imageUrl, builder: (column) => ColumnFilters(column));
+    column: $table.imageUrl,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get addedAt => $composableBuilder(
-      column: $table.addedAt, builder: (column) => ColumnFilters(column));
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   Expression<bool> episodesRefs(
-      Expression<bool> Function($$EpisodesTableFilterComposer f) f) {
+    Expression<bool> Function($$EpisodesTableFilterComposer f) f,
+  ) {
     final $$EpisodesTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.episodes,
-        getReferencedColumn: (t) => t.feedId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$EpisodesTableFilterComposer(
-              $db: $db,
-              $table: $db.episodes,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.episodes,
+      getReferencedColumn: (t) => t.feedId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EpisodesTableFilterComposer(
+            $db: $db,
+            $table: $db.episodes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 }
@@ -1670,19 +1970,29 @@ class $$FeedsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get title => $composableBuilder(
-      column: $table.title, builder: (column) => ColumnOrderings(column));
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get url => $composableBuilder(
-      column: $table.url, builder: (column) => ColumnOrderings(column));
+    column: $table.url,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get imageUrl => $composableBuilder(
-      column: $table.imageUrl, builder: (column) => ColumnOrderings(column));
+    column: $table.imageUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get addedAt => $composableBuilder(
-      column: $table.addedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FeedsTableAnnotationComposer
@@ -1710,41 +2020,49 @@ class $$FeedsTableAnnotationComposer
       $composableBuilder(column: $table.addedAt, builder: (column) => column);
 
   Expression<T> episodesRefs<T extends Object>(
-      Expression<T> Function($$EpisodesTableAnnotationComposer a) f) {
+    Expression<T> Function($$EpisodesTableAnnotationComposer a) f,
+  ) {
     final $$EpisodesTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $db.episodes,
-        getReferencedColumn: (t) => t.feedId,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$EpisodesTableAnnotationComposer(
-              $db: $db,
-              $table: $db.episodes,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.episodes,
+      getReferencedColumn: (t) => t.feedId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EpisodesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.episodes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 }
 
-class $$FeedsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $FeedsTable,
-    Feed,
-    $$FeedsTableFilterComposer,
-    $$FeedsTableOrderingComposer,
-    $$FeedsTableAnnotationComposer,
-    $$FeedsTableCreateCompanionBuilder,
-    $$FeedsTableUpdateCompanionBuilder,
-    (Feed, $$FeedsTableReferences),
-    Feed,
-    PrefetchHooks Function({bool episodesRefs})> {
+class $$FeedsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FeedsTable,
+          Feed,
+          $$FeedsTableFilterComposer,
+          $$FeedsTableOrderingComposer,
+          $$FeedsTableAnnotationComposer,
+          $$FeedsTableCreateCompanionBuilder,
+          $$FeedsTableUpdateCompanionBuilder,
+          (Feed, $$FeedsTableReferences),
+          Feed,
+          PrefetchHooks Function({bool episodesRefs})
+        > {
   $$FeedsTableTableManager(_$AppDatabase db, $FeedsTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -1753,41 +2071,45 @@ class $$FeedsTableTableManager extends RootTableManager<
               $$FeedsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$FeedsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> title = const Value.absent(),
-            Value<String> url = const Value.absent(),
-            Value<String?> imageUrl = const Value.absent(),
-            Value<DateTime> addedAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              FeedsCompanion(
-            id: id,
-            title: title,
-            url: url,
-            imageUrl: imageUrl,
-            addedAt: addedAt,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String title,
-            required String url,
-            Value<String?> imageUrl = const Value.absent(),
-            Value<DateTime> addedAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              FeedsCompanion.insert(
-            id: id,
-            title: title,
-            url: url,
-            imageUrl: imageUrl,
-            addedAt: addedAt,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> url = const Value.absent(),
+                Value<String?> imageUrl = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FeedsCompanion(
+                id: id,
+                title: title,
+                url: url,
+                imageUrl: imageUrl,
+                addedAt: addedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String title,
+                required String url,
+                Value<String?> imageUrl = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FeedsCompanion.insert(
+                id: id,
+                title: title,
+                url: url,
+                imageUrl: imageUrl,
+                addedAt: addedAt,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
-              .map((e) =>
-                  (e.readTable(table), $$FeedsTableReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$FeedsTable, Feed>(table),
+                  $$FeedsTableReferences(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: ({episodesRefs = false}) {
             return PrefetchHooks(
@@ -1797,35 +2119,43 @@ class $$FeedsTableTableManager extends RootTableManager<
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (episodesRefs)
-                    await $_getPrefetchedData<Feed, $FeedsTable, Episode>(
-                        currentTable: table,
-                        referencedTable:
-                            $$FeedsTableReferences._episodesRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$FeedsTableReferences(db, table, p0).episodesRefs,
-                        referencedItemsForCurrentItem: (item,
-                                referencedItems) =>
-                            referencedItems.where((e) => e.feedId == item.id),
-                        typedResults: items)
+                    await $_getPrefetchedDataByColumns<
+                      Feed,
+                      $FeedsTable,
+                      Episode,
+                      $EpisodesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$FeedsTableReferences
+                          ._episodesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$FeedsTableReferences(db, table, p0).episodesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'feed_id',
+                      typedResults: items,
+                    ),
                 ];
               },
             );
           },
-        ));
+        ),
+      );
 }
 
-typedef $$FeedsTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $FeedsTable,
-    Feed,
-    $$FeedsTableFilterComposer,
-    $$FeedsTableOrderingComposer,
-    $$FeedsTableAnnotationComposer,
-    $$FeedsTableCreateCompanionBuilder,
-    $$FeedsTableUpdateCompanionBuilder,
-    (Feed, $$FeedsTableReferences),
-    Feed,
-    PrefetchHooks Function({bool episodesRefs})>;
+typedef $$FeedsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FeedsTable,
+      Feed,
+      $$FeedsTableFilterComposer,
+      $$FeedsTableOrderingComposer,
+      $$FeedsTableAnnotationComposer,
+      $$FeedsTableCreateCompanionBuilder,
+      $$FeedsTableUpdateCompanionBuilder,
+      (Feed, $$FeedsTableReferences),
+      Feed,
+      PrefetchHooks Function({bool episodesRefs})
+    >;
 typedef $$EpisodesTableCreateCompanionBuilder = EpisodesCompanion Function({
   required String audioUrl,
   required String feedId,
@@ -1857,18 +2187,21 @@ final class $$EpisodesTableReferences
     extends BaseReferences<_$AppDatabase, $EpisodesTable, Episode> {
   $$EpisodesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $FeedsTable _feedIdTable(_$AppDatabase db) => db.feeds
-      .createAlias($_aliasNameGenerator(db.episodes.feedId, db.feeds.id));
+  static $FeedsTable _feedIdTable(_$AppDatabase db) =>
+      db.feeds.createAlias('episodes__feed_id__feeds__id');
 
   $$FeedsTableProcessedTableManager get feedId {
     final $_column = $_itemColumn<String>('feed_id')!;
 
-    final manager = $$FeedsTableTableManager($_db, $_db.feeds)
-        .filter((f) => f.id.sqlEquals($_column));
+    final manager = $$FeedsTableTableManager(
+      $_db,
+      $_db.feeds,
+    ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_feedIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
-        manager.$state.copyWith(prefetchedData: [item]));
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
   }
 }
 
@@ -1882,49 +2215,70 @@ class $$EpisodesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get audioUrl => $composableBuilder(
-      column: $table.audioUrl, builder: (column) => ColumnFilters(column));
+    column: $table.audioUrl,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get title => $composableBuilder(
-      column: $table.title, builder: (column) => ColumnFilters(column));
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get description => $composableBuilder(
-      column: $table.description, builder: (column) => ColumnFilters(column));
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get published => $composableBuilder(
-      column: $table.published, builder: (column) => ColumnFilters(column));
+    column: $table.published,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get durationMs => $composableBuilder(
-      column: $table.durationMs, builder: (column) => ColumnFilters(column));
+    column: $table.durationMs,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get sortOrder => $composableBuilder(
-      column: $table.sortOrder, builder: (column) => ColumnFilters(column));
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
-      column: $table.fetchedAt, builder: (column) => ColumnFilters(column));
+    column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get localPath => $composableBuilder(
-      column: $table.localPath, builder: (column) => ColumnFilters(column));
+    column: $table.localPath,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get chaptersJson => $composableBuilder(
-      column: $table.chaptersJson, builder: (column) => ColumnFilters(column));
+    column: $table.chaptersJson,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$FeedsTableFilterComposer get feedId {
     final $$FeedsTableFilterComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.feedId,
-        referencedTable: $db.feeds,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$FeedsTableFilterComposer(
-              $db: $db,
-              $table: $db.feeds,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.feedId,
+      referencedTable: $db.feeds,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FeedsTableFilterComposer(
+            $db: $db,
+            $table: $db.feeds,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
@@ -1939,50 +2293,70 @@ class $$EpisodesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get audioUrl => $composableBuilder(
-      column: $table.audioUrl, builder: (column) => ColumnOrderings(column));
+    column: $table.audioUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get title => $composableBuilder(
-      column: $table.title, builder: (column) => ColumnOrderings(column));
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get description => $composableBuilder(
-      column: $table.description, builder: (column) => ColumnOrderings(column));
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get published => $composableBuilder(
-      column: $table.published, builder: (column) => ColumnOrderings(column));
+    column: $table.published,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get durationMs => $composableBuilder(
-      column: $table.durationMs, builder: (column) => ColumnOrderings(column));
+    column: $table.durationMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get sortOrder => $composableBuilder(
-      column: $table.sortOrder, builder: (column) => ColumnOrderings(column));
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
-      column: $table.fetchedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get localPath => $composableBuilder(
-      column: $table.localPath, builder: (column) => ColumnOrderings(column));
+    column: $table.localPath,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get chaptersJson => $composableBuilder(
-      column: $table.chaptersJson,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.chaptersJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$FeedsTableOrderingComposer get feedId {
     final $$FeedsTableOrderingComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.feedId,
-        referencedTable: $db.feeds,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$FeedsTableOrderingComposer(
-              $db: $db,
-              $table: $db.feeds,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.feedId,
+      referencedTable: $db.feeds,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FeedsTableOrderingComposer(
+            $db: $db,
+            $table: $db.feeds,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
@@ -2003,13 +2377,17 @@ class $$EpisodesTableAnnotationComposer
       $composableBuilder(column: $table.title, builder: (column) => column);
 
   GeneratedColumn<String> get description => $composableBuilder(
-      column: $table.description, builder: (column) => column);
+    column: $table.description,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get published =>
       $composableBuilder(column: $table.published, builder: (column) => column);
 
   GeneratedColumn<int> get durationMs => $composableBuilder(
-      column: $table.durationMs, builder: (column) => column);
+    column: $table.durationMs,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
@@ -2021,43 +2399,52 @@ class $$EpisodesTableAnnotationComposer
       $composableBuilder(column: $table.localPath, builder: (column) => column);
 
   GeneratedColumn<String> get chaptersJson => $composableBuilder(
-      column: $table.chaptersJson, builder: (column) => column);
+    column: $table.chaptersJson,
+    builder: (column) => column,
+  );
 
   $$FeedsTableAnnotationComposer get feedId {
     final $$FeedsTableAnnotationComposer composer = $composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.feedId,
-        referencedTable: $db.feeds,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder,
-                {$addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer}) =>
-            $$FeedsTableAnnotationComposer(
-              $db: $db,
-              $table: $db.feeds,
-              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-              joinBuilder: joinBuilder,
-              $removeJoinBuilderFromRootComposer:
-                  $removeJoinBuilderFromRootComposer,
-            ));
+      composer: this,
+      getCurrentColumn: (t) => t.feedId,
+      referencedTable: $db.feeds,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FeedsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.feeds,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
 
-class $$EpisodesTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $EpisodesTable,
-    Episode,
-    $$EpisodesTableFilterComposer,
-    $$EpisodesTableOrderingComposer,
-    $$EpisodesTableAnnotationComposer,
-    $$EpisodesTableCreateCompanionBuilder,
-    $$EpisodesTableUpdateCompanionBuilder,
-    (Episode, $$EpisodesTableReferences),
-    Episode,
-    PrefetchHooks Function({bool feedId})> {
+class $$EpisodesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EpisodesTable,
+          Episode,
+          $$EpisodesTableFilterComposer,
+          $$EpisodesTableOrderingComposer,
+          $$EpisodesTableAnnotationComposer,
+          $$EpisodesTableCreateCompanionBuilder,
+          $$EpisodesTableUpdateCompanionBuilder,
+          (Episode, $$EpisodesTableReferences),
+          Episode,
+          PrefetchHooks Function({bool feedId})
+        > {
   $$EpisodesTableTableManager(_$AppDatabase db, $EpisodesTable table)
-      : super(TableManagerState(
+    : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -2066,68 +2453,73 @@ class $$EpisodesTableTableManager extends RootTableManager<
               $$EpisodesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$EpisodesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> audioUrl = const Value.absent(),
-            Value<String> feedId = const Value.absent(),
-            Value<String> title = const Value.absent(),
-            Value<String?> description = const Value.absent(),
-            Value<DateTime?> published = const Value.absent(),
-            Value<int?> durationMs = const Value.absent(),
-            Value<int> sortOrder = const Value.absent(),
-            Value<DateTime> fetchedAt = const Value.absent(),
-            Value<String?> localPath = const Value.absent(),
-            Value<String?> chaptersJson = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              EpisodesCompanion(
-            audioUrl: audioUrl,
-            feedId: feedId,
-            title: title,
-            description: description,
-            published: published,
-            durationMs: durationMs,
-            sortOrder: sortOrder,
-            fetchedAt: fetchedAt,
-            localPath: localPath,
-            chaptersJson: chaptersJson,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String audioUrl,
-            required String feedId,
-            required String title,
-            Value<String?> description = const Value.absent(),
-            Value<DateTime?> published = const Value.absent(),
-            Value<int?> durationMs = const Value.absent(),
-            required int sortOrder,
-            required DateTime fetchedAt,
-            Value<String?> localPath = const Value.absent(),
-            Value<String?> chaptersJson = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              EpisodesCompanion.insert(
-            audioUrl: audioUrl,
-            feedId: feedId,
-            title: title,
-            description: description,
-            published: published,
-            durationMs: durationMs,
-            sortOrder: sortOrder,
-            fetchedAt: fetchedAt,
-            localPath: localPath,
-            chaptersJson: chaptersJson,
-            rowid: rowid,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<String> audioUrl = const Value.absent(),
+                Value<String> feedId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<DateTime?> published = const Value.absent(),
+                Value<int?> durationMs = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> fetchedAt = const Value.absent(),
+                Value<String?> localPath = const Value.absent(),
+                Value<String?> chaptersJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EpisodesCompanion(
+                audioUrl: audioUrl,
+                feedId: feedId,
+                title: title,
+                description: description,
+                published: published,
+                durationMs: durationMs,
+                sortOrder: sortOrder,
+                fetchedAt: fetchedAt,
+                localPath: localPath,
+                chaptersJson: chaptersJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String audioUrl,
+                required String feedId,
+                required String title,
+                Value<String?> description = const Value.absent(),
+                Value<DateTime?> published = const Value.absent(),
+                Value<int?> durationMs = const Value.absent(),
+                required int sortOrder,
+                required DateTime fetchedAt,
+                Value<String?> localPath = const Value.absent(),
+                Value<String?> chaptersJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EpisodesCompanion.insert(
+                audioUrl: audioUrl,
+                feedId: feedId,
+                title: title,
+                description: description,
+                published: published,
+                durationMs: durationMs,
+                sortOrder: sortOrder,
+                fetchedAt: fetchedAt,
+                localPath: localPath,
+                chaptersJson: chaptersJson,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
-              .map((e) =>
-                  (e.readTable(table), $$EpisodesTableReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$EpisodesTable, Episode>(table),
+                  $$EpisodesTableReferences(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: ({feedId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
-              addJoins: <
-                  T extends TableManagerState<
+              addJoins:
+                  <
+                    T extends TableManagerState<
                       dynamic,
                       dynamic,
                       dynamic,
@@ -2138,55 +2530,63 @@ class $$EpisodesTableTableManager extends RootTableManager<
                       dynamic,
                       dynamic,
                       dynamic,
-                      dynamic>>(state) {
-                if (feedId) {
-                  state = state.withJoin(
-                    currentTable: table,
-                    currentColumn: table.feedId,
-                    referencedTable: $$EpisodesTableReferences._feedIdTable(db),
-                    referencedColumn:
-                        $$EpisodesTableReferences._feedIdTable(db).id,
-                  ) as T;
-                }
+                      dynamic
+                    >
+                  >(state) {
+                    if (feedId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.feedId,
+                        referencedTable: $$EpisodesTableReferences._feedIdTable(
+                          db,
+                        ),
+                        referencedColumn: $$EpisodesTableReferences
+                            ._feedIdTable(db)
+                            .id,
+                      ) as T;
+                    }
 
-                return state;
-              },
+                    return state;
+                  },
               getPrefetchedDataCallback: (items) async {
                 return [];
               },
             );
           },
-        ));
+        ),
+      );
 }
 
-typedef $$EpisodesTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $EpisodesTable,
-    Episode,
-    $$EpisodesTableFilterComposer,
-    $$EpisodesTableOrderingComposer,
-    $$EpisodesTableAnnotationComposer,
-    $$EpisodesTableCreateCompanionBuilder,
-    $$EpisodesTableUpdateCompanionBuilder,
-    (Episode, $$EpisodesTableReferences),
-    Episode,
-    PrefetchHooks Function({bool feedId})>;
-typedef $$PlaybackPositionsTableTableCreateCompanionBuilder
-    = PlaybackPositionsTableCompanion Function({
-  required String audioUrl,
-  required int positionMs,
-  Value<bool> completed,
-  Value<DateTime> updatedAt,
-  Value<int> rowid,
-});
-typedef $$PlaybackPositionsTableTableUpdateCompanionBuilder
-    = PlaybackPositionsTableCompanion Function({
-  Value<String> audioUrl,
-  Value<int> positionMs,
-  Value<bool> completed,
-  Value<DateTime> updatedAt,
-  Value<int> rowid,
-});
+typedef $$EpisodesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EpisodesTable,
+      Episode,
+      $$EpisodesTableFilterComposer,
+      $$EpisodesTableOrderingComposer,
+      $$EpisodesTableAnnotationComposer,
+      $$EpisodesTableCreateCompanionBuilder,
+      $$EpisodesTableUpdateCompanionBuilder,
+      (Episode, $$EpisodesTableReferences),
+      Episode,
+      PrefetchHooks Function({bool feedId})
+    >;
+typedef $$PlaybackPositionsTableTableCreateCompanionBuilder =
+    PlaybackPositionsTableCompanion Function({
+      required String audioUrl,
+      required int positionMs,
+      Value<bool> completed,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$PlaybackPositionsTableTableUpdateCompanionBuilder =
+    PlaybackPositionsTableCompanion Function({
+      Value<String> audioUrl,
+      Value<int> positionMs,
+      Value<bool> completed,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
 
 class $$PlaybackPositionsTableTableFilterComposer
     extends Composer<_$AppDatabase, $PlaybackPositionsTableTable> {
@@ -2198,16 +2598,24 @@ class $$PlaybackPositionsTableTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get audioUrl => $composableBuilder(
-      column: $table.audioUrl, builder: (column) => ColumnFilters(column));
+    column: $table.audioUrl,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get positionMs => $composableBuilder(
-      column: $table.positionMs, builder: (column) => ColumnFilters(column));
+    column: $table.positionMs,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get completed => $composableBuilder(
-      column: $table.completed, builder: (column) => ColumnFilters(column));
+    column: $table.completed,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$PlaybackPositionsTableTableOrderingComposer
@@ -2220,16 +2628,24 @@ class $$PlaybackPositionsTableTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get audioUrl => $composableBuilder(
-      column: $table.audioUrl, builder: (column) => ColumnOrderings(column));
+    column: $table.audioUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get positionMs => $composableBuilder(
-      column: $table.positionMs, builder: (column) => ColumnOrderings(column));
+    column: $table.positionMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get completed => $composableBuilder(
-      column: $table.completed, builder: (column) => ColumnOrderings(column));
+    column: $table.completed,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PlaybackPositionsTableTableAnnotationComposer
@@ -2245,7 +2661,9 @@ class $$PlaybackPositionsTableTableAnnotationComposer
       $composableBuilder(column: $table.audioUrl, builder: (column) => column);
 
   GeneratedColumn<int> get positionMs => $composableBuilder(
-      column: $table.positionMs, builder: (column) => column);
+    column: $table.positionMs,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get completed =>
       $composableBuilder(column: $table.completed, builder: (column) => column);
@@ -2254,110 +2672,141 @@ class $$PlaybackPositionsTableTableAnnotationComposer
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
-class $$PlaybackPositionsTableTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $PlaybackPositionsTableTable,
-    PlaybackPositionsTableData,
-    $$PlaybackPositionsTableTableFilterComposer,
-    $$PlaybackPositionsTableTableOrderingComposer,
-    $$PlaybackPositionsTableTableAnnotationComposer,
-    $$PlaybackPositionsTableTableCreateCompanionBuilder,
-    $$PlaybackPositionsTableTableUpdateCompanionBuilder,
-    (
-      PlaybackPositionsTableData,
-      BaseReferences<_$AppDatabase, $PlaybackPositionsTableTable,
-          PlaybackPositionsTableData>
-    ),
-    PlaybackPositionsTableData,
-    PrefetchHooks Function()> {
+class $$PlaybackPositionsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlaybackPositionsTableTable,
+          PlaybackPositionsTableData,
+          $$PlaybackPositionsTableTableFilterComposer,
+          $$PlaybackPositionsTableTableOrderingComposer,
+          $$PlaybackPositionsTableTableAnnotationComposer,
+          $$PlaybackPositionsTableTableCreateCompanionBuilder,
+          $$PlaybackPositionsTableTableUpdateCompanionBuilder,
+          (
+            PlaybackPositionsTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $PlaybackPositionsTableTable,
+              PlaybackPositionsTableData
+            >,
+          ),
+          PlaybackPositionsTableData,
+          PrefetchHooks Function()
+        > {
   $$PlaybackPositionsTableTableTableManager(
-      _$AppDatabase db, $PlaybackPositionsTableTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $PlaybackPositionsTableTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
               $$PlaybackPositionsTableTableFilterComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createOrderingComposer: () =>
               $$PlaybackPositionsTableTableOrderingComposer(
-                  $db: db, $table: table),
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
               $$PlaybackPositionsTableTableAnnotationComposer(
-                  $db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> audioUrl = const Value.absent(),
-            Value<int> positionMs = const Value.absent(),
-            Value<bool> completed = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              PlaybackPositionsTableCompanion(
-            audioUrl: audioUrl,
-            positionMs: positionMs,
-            completed: completed,
-            updatedAt: updatedAt,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String audioUrl,
-            required int positionMs,
-            Value<bool> completed = const Value.absent(),
-            Value<DateTime> updatedAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              PlaybackPositionsTableCompanion.insert(
-            audioUrl: audioUrl,
-            positionMs: positionMs,
-            completed: completed,
-            updatedAt: updatedAt,
-            rowid: rowid,
-          ),
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> audioUrl = const Value.absent(),
+                Value<int> positionMs = const Value.absent(),
+                Value<bool> completed = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PlaybackPositionsTableCompanion(
+                audioUrl: audioUrl,
+                positionMs: positionMs,
+                completed: completed,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String audioUrl,
+                required int positionMs,
+                Value<bool> completed = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PlaybackPositionsTableCompanion.insert(
+                audioUrl: audioUrl,
+                positionMs: positionMs,
+                completed: completed,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    $PlaybackPositionsTableTable,
+                    PlaybackPositionsTableData
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PlaybackPositionsTableTable,
+                    PlaybackPositionsTableData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$PlaybackPositionsTableTableProcessedTableManager
-    = ProcessedTableManager<
-        _$AppDatabase,
-        $PlaybackPositionsTableTable,
+typedef $$PlaybackPositionsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlaybackPositionsTableTable,
+      PlaybackPositionsTableData,
+      $$PlaybackPositionsTableTableFilterComposer,
+      $$PlaybackPositionsTableTableOrderingComposer,
+      $$PlaybackPositionsTableTableAnnotationComposer,
+      $$PlaybackPositionsTableTableCreateCompanionBuilder,
+      $$PlaybackPositionsTableTableUpdateCompanionBuilder,
+      (
         PlaybackPositionsTableData,
-        $$PlaybackPositionsTableTableFilterComposer,
-        $$PlaybackPositionsTableTableOrderingComposer,
-        $$PlaybackPositionsTableTableAnnotationComposer,
-        $$PlaybackPositionsTableTableCreateCompanionBuilder,
-        $$PlaybackPositionsTableTableUpdateCompanionBuilder,
-        (
-          PlaybackPositionsTableData,
-          BaseReferences<_$AppDatabase, $PlaybackPositionsTableTable,
-              PlaybackPositionsTableData>
-        ),
-        PlaybackPositionsTableData,
-        PrefetchHooks Function()>;
-typedef $$PlayQueueTableTableCreateCompanionBuilder = PlayQueueTableCompanion
-    Function({
-  Value<int> id,
-  required String audioUrl,
-  required String episodeTitle,
-  required String podcastTitle,
-  required String feedId,
-  Value<int?> durationMs,
-  Value<String?> localPath,
-  Value<String?> chaptersJson,
-});
-typedef $$PlayQueueTableTableUpdateCompanionBuilder = PlayQueueTableCompanion
-    Function({
-  Value<int> id,
-  Value<String> audioUrl,
-  Value<String> episodeTitle,
-  Value<String> podcastTitle,
-  Value<String> feedId,
-  Value<int?> durationMs,
-  Value<String?> localPath,
-  Value<String?> chaptersJson,
-});
+        BaseReferences<
+          _$AppDatabase,
+          $PlaybackPositionsTableTable,
+          PlaybackPositionsTableData
+        >,
+      ),
+      PlaybackPositionsTableData,
+      PrefetchHooks Function()
+    >;
+typedef $$PlayQueueTableTableCreateCompanionBuilder =
+    PlayQueueTableCompanion Function({
+      Value<int> id,
+      required String audioUrl,
+      required String episodeTitle,
+      required String podcastTitle,
+      required String feedId,
+      Value<int?> durationMs,
+      Value<String?> localPath,
+      Value<String?> chaptersJson,
+    });
+typedef $$PlayQueueTableTableUpdateCompanionBuilder =
+    PlayQueueTableCompanion Function({
+      Value<int> id,
+      Value<String> audioUrl,
+      Value<String> episodeTitle,
+      Value<String> podcastTitle,
+      Value<String> feedId,
+      Value<int?> durationMs,
+      Value<String?> localPath,
+      Value<String?> chaptersJson,
+    });
 
 class $$PlayQueueTableTableFilterComposer
     extends Composer<_$AppDatabase, $PlayQueueTableTable> {
@@ -2369,28 +2818,44 @@ class $$PlayQueueTableTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get audioUrl => $composableBuilder(
-      column: $table.audioUrl, builder: (column) => ColumnFilters(column));
+    column: $table.audioUrl,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get episodeTitle => $composableBuilder(
-      column: $table.episodeTitle, builder: (column) => ColumnFilters(column));
+    column: $table.episodeTitle,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get podcastTitle => $composableBuilder(
-      column: $table.podcastTitle, builder: (column) => ColumnFilters(column));
+    column: $table.podcastTitle,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get feedId => $composableBuilder(
-      column: $table.feedId, builder: (column) => ColumnFilters(column));
+    column: $table.feedId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get durationMs => $composableBuilder(
-      column: $table.durationMs, builder: (column) => ColumnFilters(column));
+    column: $table.durationMs,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get localPath => $composableBuilder(
-      column: $table.localPath, builder: (column) => ColumnFilters(column));
+    column: $table.localPath,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get chaptersJson => $composableBuilder(
-      column: $table.chaptersJson, builder: (column) => ColumnFilters(column));
+    column: $table.chaptersJson,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$PlayQueueTableTableOrderingComposer
@@ -2403,31 +2868,44 @@ class $$PlayQueueTableTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get audioUrl => $composableBuilder(
-      column: $table.audioUrl, builder: (column) => ColumnOrderings(column));
+    column: $table.audioUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get episodeTitle => $composableBuilder(
-      column: $table.episodeTitle,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.episodeTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get podcastTitle => $composableBuilder(
-      column: $table.podcastTitle,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.podcastTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get feedId => $composableBuilder(
-      column: $table.feedId, builder: (column) => ColumnOrderings(column));
+    column: $table.feedId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get durationMs => $composableBuilder(
-      column: $table.durationMs, builder: (column) => ColumnOrderings(column));
+    column: $table.durationMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get localPath => $composableBuilder(
-      column: $table.localPath, builder: (column) => ColumnOrderings(column));
+    column: $table.localPath,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get chaptersJson => $composableBuilder(
-      column: $table.chaptersJson,
-      builder: (column) => ColumnOrderings(column));
+    column: $table.chaptersJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PlayQueueTableTableAnnotationComposer
@@ -2446,42 +2924,59 @@ class $$PlayQueueTableTableAnnotationComposer
       $composableBuilder(column: $table.audioUrl, builder: (column) => column);
 
   GeneratedColumn<String> get episodeTitle => $composableBuilder(
-      column: $table.episodeTitle, builder: (column) => column);
+    column: $table.episodeTitle,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get podcastTitle => $composableBuilder(
-      column: $table.podcastTitle, builder: (column) => column);
+    column: $table.podcastTitle,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get feedId =>
       $composableBuilder(column: $table.feedId, builder: (column) => column);
 
   GeneratedColumn<int> get durationMs => $composableBuilder(
-      column: $table.durationMs, builder: (column) => column);
+    column: $table.durationMs,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get localPath =>
       $composableBuilder(column: $table.localPath, builder: (column) => column);
 
   GeneratedColumn<String> get chaptersJson => $composableBuilder(
-      column: $table.chaptersJson, builder: (column) => column);
+    column: $table.chaptersJson,
+    builder: (column) => column,
+  );
 }
 
-class $$PlayQueueTableTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $PlayQueueTableTable,
-    PlayQueueTableData,
-    $$PlayQueueTableTableFilterComposer,
-    $$PlayQueueTableTableOrderingComposer,
-    $$PlayQueueTableTableAnnotationComposer,
-    $$PlayQueueTableTableCreateCompanionBuilder,
-    $$PlayQueueTableTableUpdateCompanionBuilder,
-    (
-      PlayQueueTableData,
-      BaseReferences<_$AppDatabase, $PlayQueueTableTable, PlayQueueTableData>
-    ),
-    PlayQueueTableData,
-    PrefetchHooks Function()> {
+class $$PlayQueueTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlayQueueTableTable,
+          PlayQueueTableData,
+          $$PlayQueueTableTableFilterComposer,
+          $$PlayQueueTableTableOrderingComposer,
+          $$PlayQueueTableTableAnnotationComposer,
+          $$PlayQueueTableTableCreateCompanionBuilder,
+          $$PlayQueueTableTableUpdateCompanionBuilder,
+          (
+            PlayQueueTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $PlayQueueTableTable,
+              PlayQueueTableData
+            >,
+          ),
+          PlayQueueTableData,
+          PrefetchHooks Function()
+        > {
   $$PlayQueueTableTableTableManager(
-      _$AppDatabase db, $PlayQueueTableTable table)
-      : super(TableManagerState(
+    _$AppDatabase db,
+    $PlayQueueTableTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
@@ -2490,68 +2985,80 @@ class $$PlayQueueTableTableTableManager extends RootTableManager<
               $$PlayQueueTableTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$PlayQueueTableTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<String> audioUrl = const Value.absent(),
-            Value<String> episodeTitle = const Value.absent(),
-            Value<String> podcastTitle = const Value.absent(),
-            Value<String> feedId = const Value.absent(),
-            Value<int?> durationMs = const Value.absent(),
-            Value<String?> localPath = const Value.absent(),
-            Value<String?> chaptersJson = const Value.absent(),
-          }) =>
-              PlayQueueTableCompanion(
-            id: id,
-            audioUrl: audioUrl,
-            episodeTitle: episodeTitle,
-            podcastTitle: podcastTitle,
-            feedId: feedId,
-            durationMs: durationMs,
-            localPath: localPath,
-            chaptersJson: chaptersJson,
-          ),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            required String audioUrl,
-            required String episodeTitle,
-            required String podcastTitle,
-            required String feedId,
-            Value<int?> durationMs = const Value.absent(),
-            Value<String?> localPath = const Value.absent(),
-            Value<String?> chaptersJson = const Value.absent(),
-          }) =>
-              PlayQueueTableCompanion.insert(
-            id: id,
-            audioUrl: audioUrl,
-            episodeTitle: episodeTitle,
-            podcastTitle: podcastTitle,
-            feedId: feedId,
-            durationMs: durationMs,
-            localPath: localPath,
-            chaptersJson: chaptersJson,
-          ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> audioUrl = const Value.absent(),
+                Value<String> episodeTitle = const Value.absent(),
+                Value<String> podcastTitle = const Value.absent(),
+                Value<String> feedId = const Value.absent(),
+                Value<int?> durationMs = const Value.absent(),
+                Value<String?> localPath = const Value.absent(),
+                Value<String?> chaptersJson = const Value.absent(),
+              }) => PlayQueueTableCompanion(
+                id: id,
+                audioUrl: audioUrl,
+                episodeTitle: episodeTitle,
+                podcastTitle: podcastTitle,
+                feedId: feedId,
+                durationMs: durationMs,
+                localPath: localPath,
+                chaptersJson: chaptersJson,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String audioUrl,
+                required String episodeTitle,
+                required String podcastTitle,
+                required String feedId,
+                Value<int?> durationMs = const Value.absent(),
+                Value<String?> localPath = const Value.absent(),
+                Value<String?> chaptersJson = const Value.absent(),
+              }) => PlayQueueTableCompanion.insert(
+                id: id,
+                audioUrl: audioUrl,
+                episodeTitle: episodeTitle,
+                podcastTitle: podcastTitle,
+                feedId: feedId,
+                durationMs: durationMs,
+                localPath: localPath,
+                chaptersJson: chaptersJson,
+              ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$PlayQueueTableTable, PlayQueueTableData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PlayQueueTableTable,
+                    PlayQueueTableData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
-        ));
+        ),
+      );
 }
 
-typedef $$PlayQueueTableTableProcessedTableManager = ProcessedTableManager<
-    _$AppDatabase,
-    $PlayQueueTableTable,
-    PlayQueueTableData,
-    $$PlayQueueTableTableFilterComposer,
-    $$PlayQueueTableTableOrderingComposer,
-    $$PlayQueueTableTableAnnotationComposer,
-    $$PlayQueueTableTableCreateCompanionBuilder,
-    $$PlayQueueTableTableUpdateCompanionBuilder,
-    (
+typedef $$PlayQueueTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlayQueueTableTable,
       PlayQueueTableData,
-      BaseReferences<_$AppDatabase, $PlayQueueTableTable, PlayQueueTableData>
-    ),
-    PlayQueueTableData,
-    PrefetchHooks Function()>;
+      $$PlayQueueTableTableFilterComposer,
+      $$PlayQueueTableTableOrderingComposer,
+      $$PlayQueueTableTableAnnotationComposer,
+      $$PlayQueueTableTableCreateCompanionBuilder,
+      $$PlayQueueTableTableUpdateCompanionBuilder,
+      (
+        PlayQueueTableData,
+        BaseReferences<_$AppDatabase, $PlayQueueTableTable, PlayQueueTableData>,
+      ),
+      PlayQueueTableData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2562,7 +3069,9 @@ class $AppDatabaseManager {
       $$EpisodesTableTableManager(_db, _db.episodes);
   $$PlaybackPositionsTableTableTableManager get playbackPositionsTable =>
       $$PlaybackPositionsTableTableTableManager(
-          _db, _db.playbackPositionsTable);
+        _db,
+        _db.playbackPositionsTable,
+      );
   $$PlayQueueTableTableTableManager get playQueueTable =>
       $$PlayQueueTableTableTableManager(_db, _db.playQueueTable);
 }

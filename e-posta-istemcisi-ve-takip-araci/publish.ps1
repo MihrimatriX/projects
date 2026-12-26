@@ -6,6 +6,7 @@
 .EXAMPLE
   .\publish.ps1
 #>
+param([switch]$SkipTests)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
@@ -30,7 +31,7 @@ Write-Host ">>> E-posta Istemcisi ve Takip Araci - exe uretimi" -ForegroundColor
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Fail "Node.js bulunamadi." }
 
 if (-not (Test-Path "node_modules\.package-lock.json")) { Run "npm install" { npm install } }
-Run "Birim testleri" { npm test }
+if (-not $SkipTests) { Run "Birim testleri" { npm test } }
 Run "Derleme (vite)" { npm run build }
 
 if (Test-Path $unpacked) { Remove-Item $unpacked -Recurse -Force }

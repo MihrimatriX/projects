@@ -4,6 +4,7 @@
   Akilli Dosya Arama - bagimsiz exe (PyInstaller --onedir --windowed).
   Cikti: <repo>\dist\akilli-dosya-arama-motoru\AkilliDosyaArama.exe
 #>
+param([switch]$SkipTests)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 Write-Host ">>> Akilli Dosya Arama - EXE derlemesi" -ForegroundColor Cyan
@@ -16,8 +17,8 @@ function Invoke-Native {
 
 $py = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
 if (-not (Test-Path $py)) {
-    # run.ps1 -Check venv'i olusturur, bagimliliklari kurar ve testleri calistirir.
-    Invoke-Native "powershell.exe" @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $PSScriptRoot "run.ps1"), "-Check")
+    # run.ps1 -Check (-SkipTests ile -Setup) venv'i olusturur, bagimliliklari kurar ve testleri calistirir.
+    Invoke-Native "powershell.exe" @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $PSScriptRoot "run.ps1"), $(if ($SkipTests) { "-Setup" } else { "-Check" }))
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $py)) {
         Write-Host "HATA: Sanal ortam hazirlanamadi veya testler basarisiz." -ForegroundColor Red
         exit 1

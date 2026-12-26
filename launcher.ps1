@@ -26,6 +26,8 @@ param(
     [switch]$Source,
     # publish.ps1 ile dist\<klasor>\ altina exe uret: proje adi/parcasi ya da 'all'.
     [string]$Publish,
+    # -Publish ile: birim/arayuz testlerini atla, yalnizca derle.
+    [switch]$SkipTests,
     # Ic kullanim: projenin run.ps1'ini bu pencerede calistirir, hata olursa pencereyi acik tutar.
     [string]$Exec
 )
@@ -269,7 +271,8 @@ function Invoke-Publish($Targets) {
         if (-not (Assert-Toolchain $p.Stack)) { $res = 'arac eksik' }
         else {
             # Ayri surec: bir projenin Set-Location/hata ayari digerini etkilemesin.
-            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $p.Publish | Out-Host
+            $extra = @(if ($SkipTests) { '-SkipTests' })
+            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $p.Publish @extra | Out-Host
             if ($LASTEXITCODE) { $res = "HATA ($LASTEXITCODE)" }
         }
         [pscustomobject]@{ Proje = $p.Folder; Sonuc = $res; Sure = '{0:n0} sn' -f $sw.Elapsed.TotalSeconds }

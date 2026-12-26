@@ -72,13 +72,13 @@
   <ItemGroup>
     <ProjectReference Include="..\CanliDuvarKagidi.Core\CanliDuvarKagidi.Core.csproj" />
     <ProjectReference Include="..\CanliDuvarKagidi.Players\CanliDuvarKagidi.Players.csproj" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2705" />
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.5.1" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.7.1">
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.9.0">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" GeneratePathProperty="true" />
   </ItemGroup>
 
   <!-- WinForms oynaticilari .NET WebView2 derlemelerini (Core/WinForms/Wpf) ister. Ayni adli YEREL WinRT

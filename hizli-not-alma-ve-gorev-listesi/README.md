@@ -25,7 +25,7 @@ Görevleri ve hızlı notları yerel SQLite veritabanında tutan, Todoist tarzı
 .\publish.ps1         # exe -> dist\hizli-not-alma-ve-gorev-listesi\
 ```
 
-Windows exe ve Windows masaüstü hedefi için Geliştirici Modu açık olmalıdır: `start ms-settings:developers`. Web (Chrome/Edge) hedefinde çalışmaz.
+Windows için Visual Studio "Desktop development with C++" ile "C++ CMake tools" bileşeni gerekir. Eksik varsa `publish.ps1` kurulum komutunu yazar; Geliştirici Modu gerekmez. Web (Chrome/Edge) hedefinde çalışmaz.
 
 ## Kullanım
 

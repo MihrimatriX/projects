@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tasarım token'ları — design/DESIGN.md
 abstract final class AppColors {

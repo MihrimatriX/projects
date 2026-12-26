@@ -4,8 +4,9 @@
   Bagimsiz Windows surumu uretir: flutter build windows --release ciktisini
   <repo>\dist\<klasor-adi>\ altina kopyalar (ust duzeyde tek .exe).
 .NOTES
-  Flutter eklentileri Windows'ta sembolik baglanti ister; bu yuzden Windows
-  Gelistirici Modu acik olmalidir. Kapaliysa betik net bir mesajla durur.
+  Visual Studio "Desktop development with C++" ve "C++ CMake tools" bilesenleri
+  gerekir; bazi eklentiler ATL de ister. Eksikse betik kurulum komutunu yazar.
+  Gelistirici Modu gerekmez.
 #>
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
@@ -31,51 +32,66 @@ if (-not $flutterCmd) { Fail 'Flutter bulunamadi. PATH''e ekleyin ya da C:\flutt
 $env:Path = "$(Split-Path $flutterCmd.Source -Parent);$env:Path"
 
 # --- On kosullar ------------------------------------------------------------
-$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-$vsOk = $false
-if (Test-Path $vswhere) {
-    $vsOk = [bool](& $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion)
-}
-if (-not $vsOk) {
-    Fail 'Visual Studio C++ araclari (Desktop development with C++) bulunamadi; Windows derlemesi yapilamaz.'
-}
+# Gelistirici Modu kapaliyken ilk pub get symlink hatasi verebilir ama eklenti
+# listesini yazar; ikinci deneme temiz gecer.
+Write-Host '>> flutter pub get' -ForegroundColor Yellow
+& flutter pub get
+if ($LASTEXITCODE -ne 0) { & flutter pub get }
+if ($LASTEXITCODE -ne 0) { Fail "flutter pub get basarisiz (kod $LASTEXITCODE)" }
 
-$devKey = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -ErrorAction SilentlyContinue
-$devMode = [bool]($devKey -and $devKey.AllowDevelopmentWithoutDevLicense -eq 1)
-$needsDevMode = $true
-if (-not $devMode) {
-    # Windows eklentisi yoksa symlink de gerekmez; eklenti listesine bak.
-    $deps = '.flutter-plugins-dependencies'
-    if (-not (Test-Path $deps)) {
-        $old = $ErrorActionPreference
-        $ErrorActionPreference = 'Continue'
-        & flutter pub get 2>&1 | Out-Null
-        $ErrorActionPreference = $old
-    }
-    if (Test-Path $deps) {
-        $needsDevMode = @((Get-Content $deps -Raw | ConvertFrom-Json).plugins.windows).Count -gt 0
-    }
+$needed = @(
+    'Microsoft.VisualStudio.Workload.NativeDesktop'
+    'Microsoft.VisualStudio.Component.VC.Tools.x86.x64'
+    'Microsoft.VisualStudio.Component.VC.CMake.Project'
+)
+$deps = '.flutter-plugins-dependencies'
+if ((Test-Path $deps) -and @((Get-Content $deps -Raw | ConvertFrom-Json).plugins.windows.name) -match '^(flutter_local_notifications_windows|screen_capturer_windows)$') {
+    $needed += 'Microsoft.VisualStudio.Component.VC.ATL'
 }
-if (-not $devMode -and $needsDevMode) {
+$installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer"
+$vswhere = Join-Path $installer 'vswhere.exe'
+$vsPath = if (Test-Path $vswhere) { & $vswhere -latest -products * -property installationPath }
+if (-not $vsPath) {
+    Fail 'Visual Studio bulunamadi. "Desktop development with C++" is yuku ile kurun: https://visualstudio.microsoft.com/downloads/'
+}
+$missing = @($needed | Where-Object { -not (& $vswhere -latest -products * -requires $_ -property installationPath) })
+if ($missing.Count -gt 0) {
     Write-Host ''
-    Write-Host 'HATA: Windows Gelistirici Modu kapali.' -ForegroundColor Red
-    Write-Host '  Flutter Windows eklentileri sembolik baglanti (symlink) gerektirir; bu mod' -ForegroundColor Yellow
-    Write-Host '  kapaliyken "flutter build windows" basarisiz olur.' -ForegroundColor Yellow
-    Write-Host '  Cozum: asagidaki komutu calistirin, "Gelistirici Modu" anahtarini acin ve' -ForegroundColor Yellow
-    Write-Host '  bu betigi yeniden calistirin:' -ForegroundColor Yellow
+    Write-Host 'HATA: Visual Studio''da eksik bilesen var:' -ForegroundColor Red
+    $missing | ForEach-Object { Write-Host "  $_" -ForegroundColor Yellow }
+    Write-Host '  Visual Studio''yu kapatin, su komutu yonetici PowerShell''inde calistirin,' -ForegroundColor Yellow
+    Write-Host '  bitince bu betigi yeniden baslatin:' -ForegroundColor Yellow
     Write-Host ''
-    Write-Host '      start ms-settings:developers' -ForegroundColor Cyan
+    Write-Host ("      & '$installer\setup.exe' modify --installPath '$vsPath' " + (($missing | ForEach-Object { "--add $_" }) -join ' ') + ' --passive --norestart') -ForegroundColor Cyan
     Write-Host ''
     exit 1
 }
 
-# --- Derleme ----------------------------------------------------------------
-Write-Host '>> flutter pub get' -ForegroundColor Yellow
-& flutter pub get
-if ($LASTEXITCODE -ne 0) { Fail "flutter pub get basarisiz (kod $LASTEXITCODE)" }
+# Flutter eklentileri .plugin_symlinks altinda birer baglanti ister. Gelistirici Modu
+# kapaliyken symlink acilamaz; ayni isi goren junction izin istemez ve Flutter dogru
+# hedefi gosteren hazir baglantiyi oldugu gibi kullanir.
+function Add-PluginJunctions {
+    $deps = '.flutter-plugins-dependencies'
+    if (-not (Test-Path $deps)) { return }
+    $links = 'windows\flutter\ephemeral\.plugin_symlinks'
+    New-Item -ItemType Directory -Force $links | Out-Null
+    foreach ($p in (Get-Content $deps -Raw | ConvertFrom-Json).plugins.windows) {
+        $link = Join-Path $links $p.name
+        $target = $p.path.TrimEnd('\')
+        $item = Get-Item $link -Force -ErrorAction SilentlyContinue
+        if ($item) {
+            if ("$($item.Target)".TrimEnd('\') -eq $target) { continue }
+            # Yalnizca baglantiyi kaldirir, hedefe dokunmaz
+            [IO.Directory]::Delete($item.FullName)
+        }
+        New-Item -ItemType Junction -Path $link -Value $target | Out-Null
+    }
+}
 
+# --- Derleme ----------------------------------------------------------------
+Add-PluginJunctions
 Write-Host '>> flutter build windows --release' -ForegroundColor Yellow
-& flutter build windows --release
+& flutter build windows --release --no-pub
 if ($LASTEXITCODE -ne 0) { Fail "flutter build windows basarisiz (kod $LASTEXITCODE)" }
 
 $release = Join-Path $PSScriptRoot 'build\windows\x64\runner\Release'

@@ -23,7 +23,7 @@ Pomodoro sayaçlı, çevrimdışı çalışan Türkçe takvim uygulaması (Flutt
 .\publish.ps1      # exe -> dist\takvim-ve-zamanlayici\
 ```
 
-Gereksinim: Flutter SDK; Windows için Visual Studio C++ araçları. Windows exe için Geliştirici Modu açık olmalı (`start ms-settings:developers`); kapalıysa `.\run.ps1 chrome` kullanılabilir.
+Gereksinim: Flutter SDK; Windows için Visual Studio "Desktop development with C++" ile "C++ CMake tools" bileşeni ve ATL; yoksa `.\run.ps1 chrome` kullanılabilir. Eksik varsa `publish.ps1` kurulum komutunu yazar; Geliştirici Modu gerekmez.
 
 ## Kullanım
 

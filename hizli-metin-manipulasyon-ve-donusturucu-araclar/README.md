@@ -25,7 +25,7 @@
 .\publish.ps1      # exe -> dist\hizli-metin-manipulasyon-ve-donusturucu-araclar\
 ```
 
-Windows exe ve Windows masaüstü hedefi için Geliştirici Modu açık olmalıdır: `start ms-settings:developers`. Mod kapalıyken `run.ps1` Chrome/Edge'e düşer.
+Windows için Visual Studio "Desktop development with C++" ile "C++ CMake tools" bileşeni gerekir; yoksa `run.ps1` Chrome/Edge'e düşer. Eksik varsa `publish.ps1` kurulum komutunu yazar; Geliştirici Modu gerekmez.
 
 ## Kullanım
 

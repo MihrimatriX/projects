@@ -11,6 +11,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
+import { guardNavigation } from "./navigationGuard";
 import { expandPlaceholders } from "./placeholders";
 import {
   loadSnippets as loadFrom,
@@ -270,6 +271,8 @@ ipcMain.handle("app:editSnippet", (_event, id: string) => {
 });
 
 // Tek örnek: ikinci açılış yeni pencere/kısayol çakışması yerine mevcut pencereyi öne getirir.
+guardNavigation();
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {

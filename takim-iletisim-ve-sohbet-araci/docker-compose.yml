@@ -2,7 +2,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -15,7 +15,7 @@ services:
       - "3000:3000"
     environment:
       DATABASE_URL: file:/app/data/dev.db
-      SESSION_SECRET: ${SESSION_SECRET:-change-me-in-production-min-32-chars-long}
+      SESSION_SECRET: ${SESSION_SECRET:?en az 32 karakterlik rastgele bir SESSION_SECRET ayarlayin}
       REDIS_URL: redis://redis:6379
       NEXT_PUBLIC_APP_URL: http://localhost:3000
       UPLOAD_DIR: /app/uploads

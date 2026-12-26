@@ -10,7 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CanliDuvarKagidi.Core\CanliDuvarKagidi.Core.csproj" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
   </ItemGroup>
 
   <!-- .NET WebView2 derlemeleri kok klasore kopyalanmaz: Shell'in yerel WinRT Microsoft.Web.WebView2.Core.dll'i

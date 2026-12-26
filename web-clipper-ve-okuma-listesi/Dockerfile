@@ -2,7 +2,9 @@ FROM node:22-alpine
 WORKDIR /app
 RUN apk add --no-cache openssl
 
-COPY package.json package-lock.json ./
+# postinstall (prisma generate) semayi ve prisma.config.ts'i ister
+COPY package.json package-lock.json prisma.config.ts ./
+COPY prisma ./prisma
 RUN npm ci
 
 COPY . .

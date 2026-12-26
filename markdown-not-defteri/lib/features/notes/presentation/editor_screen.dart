@@ -3,9 +3,9 @@ import 'dart:io';
 import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -796,15 +796,20 @@ class MarkdownPreview extends StatelessWidget {
     final dir = baseDirectory;
     return ColoredBox(
       color: dark ? AppColors.bgPreviewDark : AppColors.bgPreview,
-      child: Markdown(
-        data: body.trim().isEmpty ? '*Önizleme boş*' : body,
-        styleSheet: markdownStyleSheet(context, dark: dark),
-        // flutter_markdown görsel yolunu `imageDirectory + yol` ile Uri'ye çevirir;
-        // düz Windows yolu (C:\...) geçersiz Uri olur, bu yüzden file:/// biçimi.
-        imageDirectory: dir == null || kIsWeb
-            ? null
-            : Uri.directory(dir, windows: Platform.isWindows).toString(),
-        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 32),
+      // flutter_markdown_plus hâlâ flutter/material.dart temasını okur; köprü olmazsa stil
+      // sayfasında verilmeyen öğeler (tablo, h4-h6) koyu temada açık tema rengiyle çizilir.
+      // ignore: deprecated_member_use
+      child: MaterialUiCompatibilityBridge(
+        child: Markdown(
+          data: body.trim().isEmpty ? '*Önizleme boş*' : body,
+          styleSheet: markdownStyleSheet(context, dark: dark),
+          // flutter_markdown_plus görsel yolunu `imageDirectory + yol` ile Uri'ye çevirir;
+          // düz Windows yolu (C:\...) geçersiz Uri olur, bu yüzden file:/// biçimi.
+          imageDirectory: dir == null || kIsWeb
+              ? null
+              : Uri.directory(dir, windows: Platform.isWindows).toString(),
+          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 32),
+        ),
       ),
     );
   }

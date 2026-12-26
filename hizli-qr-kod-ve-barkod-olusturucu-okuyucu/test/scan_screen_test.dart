@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,35 +10,61 @@ import 'package:hizli_qr_kod_ve_barkod_olusturucu_okuyucu/core/file_output.dart'
 import 'package:hizli_qr_kod_ve_barkod_olusturucu_okuyucu/core/qr_export.dart';
 import 'package:hizli_qr_kod_ve_barkod_olusturucu_okuyucu/features/scan/presentation/scan_screen.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:share_plus/share_plus.dart' show XFile;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Dosya seçici yerine sabit bir görsel döndürür.
-class _FakePicker extends FilePicker {
+class _FakePicker extends FilePickerPlatform {
   _FakePicker(this.bytes);
 
   Uint8List? bytes;
   FileType? lastType;
 
   @override
-  Future<FilePickerResult?> pickFiles({
+  Future<PlatformFile?> pickFile({
     String? dialogTitle,
     String? initialDirectory,
     FileType type = FileType.any,
     List<String>? allowedExtensions,
     Function(FilePickerStatus)? onFileLoading,
-    bool allowCompression = true,
-    int compressionQuality = 30,
-    bool allowMultiple = false,
-    bool withData = false,
-    bool withReadStream = false,
-    bool lockParentWindow = false,
-    bool readSequential = false,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
   }) async {
     lastType = type;
     final b = bytes;
-    if (b == null) return null;
-    return FilePickerResult([PlatformFile(name: 'kod.png', size: b.length, bytes: b)]);
+    return b == null ? null : _MemoryFile('kod.png', b);
   }
+}
+
+final class _MemoryFile extends PlatformFile {
+  _MemoryFile(this.name, this._bytes);
+
+  final Uint8List _bytes;
+
+  @override
+  final String name;
+
+  @override
+  Uri get uri => Uri.dataFromBytes(_bytes);
+
+  @override
+  XFile get xFile => XFile.fromData(_bytes, name: name);
+
+  @override
+  int? lengthSync() => _bytes.length;
+
+  @override
+  Future<int?> length() async => _bytes.length;
+
+  @override
+  Future<Uint8List> readAsBytes() async => _bytes;
+
+  @override
+  Stream<Uint8List> readAsByteStream() => Stream.value(_bytes);
 }
 
 void main() {
@@ -77,7 +103,7 @@ void main() {
       ),
     ))!;
     final picker = _FakePicker(png);
-    FilePicker.platform = picker;
+    FilePickerPlatform.instance = picker;
 
     await pumpScan(tester);
     expect(find.textContaining('canlı kamera yok'), findsOneWidget);
@@ -104,7 +130,7 @@ void main() {
         errorCorrectionLevel: QrErrorCorrectLevel.L,
       ),
     ))!;
-    FilePicker.platform = _FakePicker(blank);
+    FilePickerPlatform.instance = _FakePicker(blank);
     await pumpScan(tester);
     await tester.tap(find.text('Görsel dosyası seç'));
     await settle(tester);
@@ -119,7 +145,7 @@ void main() {
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, null));
-    FilePicker.platform = _FakePicker(null);
+    FilePickerPlatform.instance = _FakePicker(null);
     await pumpScan(tester);
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);

@@ -10,3 +10,6 @@ data/
 Recordings/
 startup-*.txt
 TestResults/
+# scripts/install-ffmpeg.ps1 indirir
+EkranKaydi/ffmpeg*
+EkranKaydi/ffprobe.exe

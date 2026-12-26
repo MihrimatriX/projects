@@ -20,30 +20,30 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@tanstack/react-virtual": "^3.14.13",
-    "better-sqlite3": "^13.0.3",
-    "imapflow": "^2.2.5",
-    "mailparser": "^3.9.36",
-    "nodemailer": "^10.0.15",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "@tanstack/react-virtual": "^3.15.4",
+    "better-sqlite3": "^13.2.0",
+    "imapflow": "^2.15.2",
+    "mailparser": "^3.15.14",
+    "nodemailer": "^11.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.63.0",
+    "@playwright/test": "^1.66.1",
     "@types/better-sqlite3": "^9.6.0",
-    "@types/mailparser": "^3.9.0",
+    "@types/mailparser": "^3.10.0",
     "@types/nodemailer": "^8.0.2",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
-    "electron": "^44.5.1",
-    "electron-builder": "^26.15.3",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "rcedit": "^5.0.2",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.2",
-    "vite-plugin-electron": "^1.1.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-electron": "^1.2.0",
     "vite-plugin-electron-renderer": "^1.0.0",
-    "vitest": "^5.0.3"
+    "vitest": "^5.1.2"
   },
   "build": {
     "appId": "com.eposta.istemcisi",
@@ -92,5 +92,10 @@
     "esbuild": true,
     "electron-winstaller": false,
     "better-sqlite3": false
+  },
+  "overrides": {
+    "minimatch": "^11.0.27",
+    "semver": "^7.8.6",
+    "tar": "^8.2.1"
   }
 }

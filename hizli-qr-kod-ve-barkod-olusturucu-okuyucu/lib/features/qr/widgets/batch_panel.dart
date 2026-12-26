@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/batch_export.dart';
@@ -30,14 +30,12 @@ class _BatchPanelState extends State<BatchPanel> {
 
   Future<void> _pickAndExport() async {
     if (_busy) return;
-    final result = await FilePicker.platform.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['csv', 'txt'],
-      withData: true,
     );
-    if (result == null || result.files.isEmpty) return;
-    final bytes = result.files.single.bytes;
-    if (bytes == null) return;
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
 
     final lines =
         BatchExport.parseLines(utf8.decode(bytes, allowMalformed: true));
@@ -53,7 +51,7 @@ class _BatchPanelState extends State<BatchPanel> {
     setState(() {
       _busy = true;
       _progress = 0;
-      _summary = '${result.files.single.name} taranıyor…';
+      _summary = '${file.name} taranıyor…';
     });
 
     try {

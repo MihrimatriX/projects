@@ -5,10 +5,12 @@
 .EXAMPLE
   .\run.ps1            # uygulamayi baslat (ek argumanlar main.py'ye gecer)
   .\run.ps1 -Check     # bagimliliklari kur ve testleri calistir (pencere acmaz)
+  .\run.ps1 -Setup     # yalnizca sanal ortam + bagimliliklar (test yok)
   .\run.ps1 -UiTest    # pytest-qt arayuz testleri (gercek pencereler, gecici veri)
 #>
 param(
     [switch]$Check,
+    [switch]$Setup,
     [switch]$UiTest,
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$AppArgs = @()
 )
@@ -86,6 +88,7 @@ if ($reqHash -ne $oldHash) {
     Set-Content -Path $stamp -Value $reqHash -Encoding ASCII
 }
 
+if ($Setup) { Write-Host "Ortam hazir." -ForegroundColor Green; exit 0 }
 if ($Check -or $UiTest) {
     Invoke-Native $py @("-c", "import pytest, pytestqt") *> $null
     if ($LASTEXITCODE -ne 0) {

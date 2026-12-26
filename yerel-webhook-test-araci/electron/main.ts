@@ -20,6 +20,7 @@ import {
   upsertMockRule,
 } from "./db";
 import { createHookServer } from "./hookServer";
+import { guardNavigation } from "./navigationGuard";
 import { verifyWebhookSignature } from "./signature";
 import { isLoopbackHost } from "./server-utils";
 import type { ExportPayload, MockRule, ReplayResult } from "../src/types";
@@ -93,6 +94,8 @@ ipcMain.handle("server:status", () => hookServer.status());
 ipcMain.handle("settings:get", () => getSettings());
 ipcMain.handle("settings:set", (_event, partial) => saveSettings(partial));
 
+guardNavigation();
+
 ipcMain.handle("endpoints:getAll", () => listEndpoints());
 ipcMain.handle("endpoints:create", () => createEndpoint());
 ipcMain.handle("endpoints:delete", (_event, id: string) => deleteEndpoint(id));
@@ -144,7 +147,7 @@ ipcMain.handle("requests:replay", (_event, id: string, targetUrl?: string): Prom
 
     const outbound = http.request(
       {
-        hostname: url.hostname.replace(/^[|]$/g, ""),
+        hostname: url.hostname.replace(/^\[|\]$/g, ""),
         port: url.port || serverPort(),
         path: url.pathname + url.search,
         method: req.method,

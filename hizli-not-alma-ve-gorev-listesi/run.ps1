@@ -52,30 +52,36 @@ function Invoke-Flutter {
 function Get-VsCppVersion {
     $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
     if (-not (Test-Path $vswhere)) { return $null }
-    $ver = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion
+    $ver = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project -property installationVersion
     if ($ver) { return [int](("$ver").Split('.')[0]) }
     return $null
 }
 
-function Test-DeveloperMode {
-    $key = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -ErrorAction SilentlyContinue
-    return [bool]($key -and $key.AllowDevelopmentWithoutDevLicense -eq 1)
+# Flutter eklentileri .plugin_symlinks altinda birer baglanti ister. Gelistirici Modu
+# kapaliyken symlink acilamaz; ayni isi goren junction izin istemez ve Flutter dogru
+# hedefi gosteren hazir baglantiyi oldugu gibi kullanir.
+function Add-PluginJunctions {
+    $deps = '.flutter-plugins-dependencies'
+    if (-not (Test-Path $deps)) { return }
+    $links = 'windows\flutter\ephemeral\.plugin_symlinks'
+    New-Item -ItemType Directory -Force $links | Out-Null
+    foreach ($p in (Get-Content $deps -Raw | ConvertFrom-Json).plugins.windows) {
+        $link = Join-Path $links $p.name
+        $target = $p.path.TrimEnd('\')
+        $item = Get-Item $link -Force -ErrorAction SilentlyContinue
+        if ($item) {
+            if ("$($item.Target)".TrimEnd('\') -eq $target) { continue }
+            # Yalnizca baglantiyi kaldirir, hedefe dokunmaz
+            [IO.Directory]::Delete($item.FullName)
+        }
+        New-Item -ItemType Junction -Path $link -Value $target | Out-Null
+    }
 }
 
-# Windows masaustu derlemesi: VS C++ gerekir; eklenti varsa Flutter symlink
-# olusturur, bu da Gelistirici Modu ister.
 function Test-WindowsReady {
-    if (-not (Get-VsCppVersion)) {
-        Write-Host 'Not: Visual Studio C++ (Desktop development with C++) yok; Windows hedefi atlandi.' -ForegroundColor DarkYellow
-        return $false
-    }
-    if (Test-DeveloperMode) { return $true }
-    $deps = '.flutter-plugins-dependencies'
-    if ((Test-Path $deps) -and @((Get-Content $deps -Raw | ConvertFrom-Json).plugins.windows).Count -gt 0) {
-        Write-Host 'Not: Windows masaustu icin Gelistirici Modu gerekli (start ms-settings:developers); Windows hedefi atlandi.' -ForegroundColor DarkYellow
-        return $false
-    }
-    return $true
+    if (Get-VsCppVersion) { return $true }
+    Write-Host 'Not: Visual Studio C++ araclari ya da "C++ CMake tools" bileseni yok; Windows hedefi atlandi. Kurulum komutu icin: .\publish.ps1' -ForegroundColor DarkYellow
+    return $false
 }
 
 function Select-Device([string[]]$Order) {
@@ -113,7 +119,7 @@ if ($stale) {
 # Drift kodu depoda; yoksa uret.
 if (-not (Test-Path 'lib\core\database\app_database.g.dart')) {
     Write-Host '>> Drift kodu uretiliyor (build_runner)' -ForegroundColor Yellow
-    & dart run build_runner build --delete-conflicting-outputs
+    & dart run build_runner build
     if ($LASTEXITCODE -ne 0) { throw "build_runner basarisiz (kod $LASTEXITCODE)" }
 }
 # Yalnizca Windows masaustu (yerel SQLite). VS C++ yoksa bir kez kur.
@@ -141,6 +147,7 @@ if ($Check) {
 if (-not $Device) { $Device = Select-Device @('windows') }
 
 if ($Device -eq 'windows') {
+    Add-PluginJunctions
     # Baska bir Visual Studio surumuyle olusmus CMake onbellegi derlemeyi kirar.
     $cache = 'build\windows\x64\CMakeCache.txt'
     $vs = Get-VsCppVersion

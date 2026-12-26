@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/theme_provider.dart';
@@ -50,7 +50,7 @@ class SettingsSection extends StatelessWidget {
               ),
             ),
           ),
-          if (banner != null) banner!,
+          ?banner,
           ...children,
         ],
       ),

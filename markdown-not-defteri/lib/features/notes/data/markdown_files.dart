@@ -49,17 +49,13 @@ Future<String> readMarkdownFile(String path) async =>
     decodeMarkdown(await File(path).readAsBytes());
 
 Future<PickedMarkdown?> pickMarkdown() async {
-  final result = await FilePicker.platform.pickFiles(
+  final file = await FilePicker.pickFile(
     type: FileType.custom,
     allowedExtensions: ['md', 'markdown', 'txt'],
-    withData: kIsWeb,
   );
-  if (result == null || result.files.isEmpty) return null;
-  final file = result.files.single;
+  if (file == null) return null;
   if (kIsWeb) {
-    final bytes = file.bytes;
-    if (bytes == null) return null;
-    return PickedMarkdown(name: file.name, body: decodeMarkdown(bytes));
+    return PickedMarkdown(name: file.name, body: decodeMarkdown(await file.readAsBytes()));
   }
   final path = file.path;
   if (path == null) return null;
@@ -77,14 +73,15 @@ Future<String?> exportText({
   required String content,
   required String extension,
 }) async {
-  var path = await FilePicker.platform.saveFile(
+  // Dosyayı seçici yazar; listelenen uzantıyı da o zorunlu kılar.
+  final uri = await FilePicker.saveFile(
     dialogTitle: 'Dışa aktar',
     fileName: fileName,
-    type: FileType.custom,
-    allowedExtensions: [extension],
+    bytes: utf8.encode(content),
+    windowsOptions: WindowsOptions(saveExtensions: [extension]),
+    linuxOptions: LinuxOptions(saveExtensions: [extension]),
+    darwinOptions: DarwinOptions(saveExtensions: [extension]),
   );
-  if (path == null) return null;
-  if (!path.toLowerCase().endsWith('.$extension')) path = '$path.$extension';
-  await File(path).writeAsString(content);
-  return path;
+  if (uri == null) return null;
+  return uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
 }
