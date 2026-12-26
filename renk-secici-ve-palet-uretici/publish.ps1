@@ -102,6 +102,11 @@ if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
 New-Item -ItemType Directory -Force $dist | Out-Null
 Copy-Item -Path (Join-Path $release '*') -Destination $dist -Recurse -Force
 
+# Visual C++ calisma zamani her bilgisayarda bulunmaz; Flutter belgelerindeki gibi exe'nin yanina konur
+$crt = Get-ChildItem "$vsPath\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Sort-Object { [version]$_.Parent.Parent.Name } | Select-Object -Last 1
+if (-not $crt) { Fail 'Visual C++ yeniden dagitilabilir dosyalari bulunamadi (VC\Redist\MSVC).' }
+foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') { Copy-Item (Join-Path $crt.FullName $dll) $dist }
+
 $exes = @(Get-ChildItem -Path $dist -Filter '*.exe' -File)
 if ($exes.Count -ne 1) { Fail "dist ust duzeyinde tam olarak bir .exe bekleniyordu, bulunan: $($exes.Count)" }
 

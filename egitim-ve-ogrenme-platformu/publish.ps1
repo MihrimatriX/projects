@@ -83,6 +83,10 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 Copy-Item (Join-Path $Desktop 'out\win-unpacked\*') $Out -Recurse
 # Sunucu dosyalari (node_modules ve .next dahil) asar disinda durur; kabuk buradan baslatir
 Copy-Item $Stage (Join-Path $Out 'resources\server') -Recurse
+# libsql yerel modulu Visual C++ calisma zamanini ister; her bilgisayarda bulunmadigi icin modulun yanina konur
+$crt = Join-Path $env:SystemRoot 'System32\vcruntime140.dll'
+if (-not (Test-Path $crt)) { Stop-WithError 'vcruntime140.dll bulunamadi. Kurun: https://aka.ms/vs/17/release/vc_redist.x64.exe' }
+Copy-Item $crt (Join-Path $Out 'resources\server\node_modules\@libsql\win32-x64-msvc')
 
 # Turbopack paketleri .next\node_modules altinda bu klasore mutlak yollu baglantilarla (junction) gosterir;
 # pakette gercek klasor olmalilar, yoksa exe baska bilgisayarda acilmaz.
