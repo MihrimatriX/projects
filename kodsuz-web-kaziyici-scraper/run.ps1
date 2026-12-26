@@ -5,9 +5,11 @@
 .EXAMPLE
   .\run.ps1            # uygulamayi baslat (ek argumanlar main.py'ye gecer)
   .\run.ps1 -Check     # bagimliliklari kur ve testleri calistir
+  .\run.ps1 -Setup     # yalnizca sanal ortam + bagimliliklar (test yok)
 #>
 param(
     [switch]$Check,
+    [switch]$Setup,
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$AppArgs = @()
 )
 $ErrorActionPreference = "Stop"
@@ -84,6 +86,7 @@ if ($reqHash -ne $oldHash) {
     Set-Content -Path $stamp -Value $reqHash -Encoding ASCII
 }
 
+if ($Setup) { Write-Host "Ortam hazir." -ForegroundColor Green; exit 0 }
 if ($Check) {
     Invoke-Native $py @("-c", "import pytest") *> $null
     if ($LASTEXITCODE -ne 0) {

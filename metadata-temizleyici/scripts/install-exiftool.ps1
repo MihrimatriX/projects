@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
@@ -6,11 +6,24 @@ Set-Location $root
 $sidecar = Join-Path $root "sidecar"
 New-Item -ItemType Directory -Force -Path $sidecar | Out-Null
 
-$zipUrl = "https://exiftool.org/exiftool-13.25_64.zip"
+# Güncellerken sürümle birlikte SHA-256'yı da değiştirin: https://exiftool.org/checksums.txt
+# (exiftool.org eski sürümleri siler; SourceForge hepsini saklar.)
+$version = '13.71'
+$sha256 = '5f3fbd6803f8e5850aa7c998e3d482b7c3cd6bd2729d642cfa3d7fd85953bd09'
+$url = "https://downloads.sourceforge.net/project/exiftool/exiftool-${version}_64.zip"
 $zipPath = Join-Path $sidecar "exiftool.zip"
 
-Write-Host ">>> exiftool indiriliyor..." -ForegroundColor Cyan
-Invoke-WebRequest -Uri $zipUrl -OutFile $zipPath -UseBasicParsing
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+Write-Host ">>> exiftool $version indiriliyor..." -ForegroundColor Cyan
+(New-Object Net.WebClient).DownloadFile($url, $zipPath)
+# .NET ile hash: Get-FileHash, pwsh 7 içinden çağrılan powershell.exe'de yüklenemeyebiliyor.
+$stream = [IO.File]::OpenRead($zipPath)
+try { $hash = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($stream)) -replace '-', '').ToLower() }
+finally { $stream.Dispose() }
+if ($hash -ne $sha256) {
+    Remove-Item $zipPath -Force
+    throw "exiftool arşivinin SHA-256 değeri uyuşmuyor; kurulum durduruldu."
+}
 
 Expand-Archive -Path $zipPath -DestinationPath $sidecar -Force
 
@@ -33,8 +46,5 @@ Remove-Item $zipPath -Force
 
 Get-ChildItem -Path $sidecar -Directory | Where-Object { $_.Name -like "exiftool-*" } | Remove-Item -Recurse -Force
 
-$hash = (Get-FileHash $dest -Algorithm SHA256).Hash.ToLower()
-Set-Content -Path (Join-Path $sidecar "exiftool.sha256") -Value "$hash  exiftool.exe" -Encoding ASCII
 
 Write-Host "exiftool kuruldu: sidecar\exiftool.exe" -ForegroundColor Green
-Write-Host "SHA256: $hash"
