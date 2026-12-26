@@ -19,7 +19,7 @@ export function createDb(file) {
     process.execPath,
     [
       path.join(root, "node_modules", "prisma", "build", "index.js"),
-      "migrate", "diff", "--from-empty", "--to-schema-datamodel", "prisma/schema.prisma", "--script",
+      "migrate", "diff", "--from-empty", "--to-schema", "prisma/schema.prisma", "--script",
     ],
     {
       cwd: root,

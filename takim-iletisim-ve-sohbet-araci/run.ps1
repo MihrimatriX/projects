@@ -72,6 +72,8 @@ if (Test-Stale 'package-lock.json' 'node_modules\.package-lock.json') {
 if (Test-Stale 'prisma\schema.prisma' 'prisma\dev.db') {
     Write-Step 'Veritabani hazirlaniyor (prisma db push)'
     Invoke-Checked npx.cmd prisma db push
+    # Prisma 7: db push istemciyi artik uretmez; seed istemciye ihtiyac duyar
+    Invoke-Checked npx.cmd prisma generate
     (Get-Item 'prisma\dev.db').LastWriteTime = Get-Date
     Write-Step 'Demo veriler yukleniyor (giris: mehmet@acme.local / demo1234)'
     Invoke-Checked npm.cmd run db:seed

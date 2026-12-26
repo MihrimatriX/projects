@@ -9,18 +9,34 @@
     "start": "electron ."
   },
   "devDependencies": {
-    "electron": "^42.11.10",
-    "electron-builder": "^26.15.3"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "local.haber-akis-paneli",
     "productName": "Haber Akis Paneli",
     "executableName": "HaberAkisPaneli",
-    "electronLanguages": ["tr", "en-US"],
-    "directories": { "output": "out" },
-    "files": ["main.cjs", "package.json"],
-    "win": { "target": "dir", "icon": "../assets/app.ico" },
+    "electronLanguages": [
+      "tr",
+      "en-US"
+    ],
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "win": {
+      "target": "dir",
+      "icon": "../assets/app.ico"
+    },
     "npmRebuild": false
+  },
+  "overrides": {
+    "minimatch": "^11.0.27",
+    "semver": "^7.8.6",
+    "tar": "^8.2.1"
   },
   "allowScripts": {
     "electron": true,

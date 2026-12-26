@@ -25,7 +25,7 @@ Kendi sunucunuzda veya masaüstünde çalışan, Slack benzeri anlık takım soh
 .\publish.ps1      # exe -> dist\takim-iletisim-ve-sohbet-araci\
 ```
 
-`run.ps1` bağımlılıkları, `.env`'i, veritabanını ve demo veriyi kendisi hazırlar. Demo hesaplar: `mehmet@acme.local`, `ayse@acme.local`, `can@acme.local`, şifre `demo1234`. Docker: `docker compose up` (port 3000).
+`run.ps1` bağımlılıkları, `.env`'i, veritabanını ve demo veriyi kendisi hazırlar. Demo hesaplar: `mehmet@acme.local`, `ayse@acme.local`, `can@acme.local`, şifre `demo1234`. Docker: `SESSION_SECRET` ortam değişkenine en az 32 karakterlik rastgele bir değer verip `docker compose up` (port 3000).
 
 ## Kullanım
 

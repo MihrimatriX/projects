@@ -5,7 +5,10 @@
   Cikti: <repo>\dist\web-clipper-ve-okuma-listesi\KayitliOkuma.exe
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File publish.ps1
+  powershell -ExecutionPolicy Bypass -File publish.ps1 -SkipTests   # bu projede publish zaten test calistirmaz; ortak arayuz icin kabul edilir
 #>
+param([switch]$SkipTests)
+
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 Set-Location $PSScriptRoot
@@ -54,8 +57,8 @@ Copy-Item 'public' (Join-Path $Stage 'public') -Recurse
 Remove-Item (Join-Path $Stage '.env') -Force -ErrorAction SilentlyContinue
 # Gelistirme veritabanlari pakete girmez
 Get-ChildItem (Join-Path $Stage 'prisma') -Filter '*.db*' -ErrorAction SilentlyContinue | Remove-Item -Force
-if (-not (Get-ChildItem (Join-Path $Stage 'node_modules\.prisma\client') -Filter 'query_engine-windows*' -ErrorAction SilentlyContinue)) {
-    Stop-WithError 'Prisma query engine standalone paketinde bulunamadi.'
+if (-not (Test-Path (Join-Path $Stage 'node_modules\@libsql\win32-x64-msvc\index.node'))) {
+    Stop-WithError 'libsql yerel modulu standalone paketinde bulunamadi.'
 }
 
 Write-Step 'Sablon veritabani olusturuluyor (bos sema)'
@@ -83,6 +86,10 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 Copy-Item (Join-Path $Desktop 'out\win-unpacked\*') $Out -Recurse
 # Sunucu dosyalari (node_modules ve .next dahil) asar disinda durur; kabuk buradan baslatir
 Copy-Item $Stage (Join-Path $Out 'resources\server') -Recurse
+
+# Turbopack paketleri .next\node_modules altinda bu klasore mutlak yollu baglantilarla (junction) gosterir;
+# pakette gercek klasor olmalilar, yoksa exe baska bilgisayarda acilmaz.
+if (Get-ChildItem $Out -Recurse -Force -Attributes ReparsePoint | Where-Object { $_.LinkType }) { Stop-WithError 'Cikti klasorunde baglanti (junction) kaldi; paket tasinamaz.' }
 
 $exes = @(Get-ChildItem $Out -Filter '*.exe' -File)
 if ($exes.Count -ne 1) { Stop-WithError "Cikti klasorunde tam olarak bir exe bekleniyordu, $($exes.Count) bulundu." }

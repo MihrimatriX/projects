@@ -8,7 +8,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U sohbet"]
       interval: 5s
@@ -22,8 +22,8 @@ services:
       MINIO_ROOT_USER: minio
       MINIO_ROOT_PASSWORD: miniosecret
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - miniodata:/data
     healthcheck:
@@ -35,7 +35,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -48,7 +48,7 @@ services:
       - "3000:3000"
     environment:
       DATABASE_URL: postgresql://sohbet:sohbet@postgres:5432/sohbet
-      SESSION_SECRET: ${SESSION_SECRET:-change-me-in-production-min-32-chars-long}
+      SESSION_SECRET: ${SESSION_SECRET:?en az 32 karakterlik rastgele bir SESSION_SECRET ayarlayin}
       REDIS_URL: redis://redis:6379
       NEXT_PUBLIC_APP_URL: http://localhost:3000
       UPLOAD_DIR: /app/uploads

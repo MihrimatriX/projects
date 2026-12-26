@@ -13,6 +13,7 @@ import {
 import { getDb, upsertMany } from "./db";
 import { sanitizeImportedMessages } from "./mailLogic";
 import { restartIdleListeners, startIdleListeners, stopIdleListeners } from "./idleService";
+import { guardNavigation } from "./navigationGuard";
 import { markSeenOnServer, testConnection } from "./imapService";
 import { accountCanSync } from "./imapAuth";
 import { revokeOAuth, startGoogleOAuth } from "./oauthGmail";
@@ -75,6 +76,8 @@ function resolveAppIconImage() {
 
 // Testler / taşınabilir kullanım: veri klasörü (mailbox.db, ayarlar, şifreli kimlik bilgileri) değiştirilebilir.
 if (process.env.EPOSTA_DATA_DIR) app.setPath("userData", process.env.EPOSTA_DATA_DIR);
+
+guardNavigation();
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {

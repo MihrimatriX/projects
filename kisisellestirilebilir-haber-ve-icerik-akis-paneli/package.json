@@ -12,25 +12,35 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@prisma/client": "^6.19.3",
-    "@types/dompurify": "^3.0.5",
-    "@types/node": "^25.9.9",
-    "@types/react": "^19.3.0",
+    "@prisma/adapter-libsql": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "dompurify": "^3.4.16",
-    "next": "^16.3.8",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
+    "dompurify": "^3.5.2",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "rss-parser": "^3.13.0",
-    "typescript": "^6.0.3",
-    "zustand": "^5.0.15"
+    "typescript": "^7.1.2",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.63.0",
-    "@tailwindcss/postcss": "^4.3.3",
-    "postcss": "^8.5.28",
-    "prisma": "^6.19.3",
-    "tailwindcss": "^4.3.0",
-    "vitest": "^3.2.7"
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "postcss": "^8.5.35",
+    "prisma": "^7.10.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "^3.22.6",
+    "mysql2": "^3.27.0"
+  },
+  "allowScripts": {
+    "@prisma/engines": true,
+    "esbuild": true,
+    "prisma": true
   }
 }

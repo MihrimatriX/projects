@@ -3,6 +3,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -13,20 +14,25 @@ export function createDb(file) {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   for (const f of [target, `${target}-journal`]) fs.rmSync(f, { force: true });
 
-  const cli = path.join(root, "node_modules", "prisma", "build", "index.js");
-  const env = { ...process.env, CHECKPOINT_DISABLE: "1", PRISMA_HIDE_UPDATE_MESSAGE: "1" };
-  const run = (/** @type {string[]} */ args) =>
-    execFileSync(process.execPath, [cli, ...args], { cwd: root, env, stdio: ["ignore", "pipe", "inherit"] });
-
-  const sqlFile = `${target}.sql`;
-  fs.writeFileSync(
-    sqlFile,
-    run(["migrate", "diff", "--from-empty", "--to-schema-datamodel", "prisma/schema.prisma", "--script"]),
+  // Semadan SQL uret (Prisma CLI), sonra Node'un yerlesik SQLite'i ile uygula
+  const sql = execFileSync(
+    process.execPath,
+    [
+      path.join(root, "node_modules", "prisma", "build", "index.js"),
+      "migrate", "diff", "--from-empty", "--to-schema", "prisma/schema.prisma", "--script",
+    ],
+    {
+      cwd: root,
+      env: { ...process.env, CHECKPOINT_DISABLE: "1", PRISMA_HIDE_UPDATE_MESSAGE: "1" },
+      stdio: ["ignore", "pipe", "inherit"],
+      encoding: "utf8",
+    },
   );
+  const db = new DatabaseSync(target);
   try {
-    run(["db", "execute", "--url", `file:${target.replace(/\\/g, "/")}`, "--file", sqlFile]);
+    db.exec(sql);
   } finally {
-    fs.rmSync(sqlFile, { force: true });
+    db.close();
   }
   return target;
 }

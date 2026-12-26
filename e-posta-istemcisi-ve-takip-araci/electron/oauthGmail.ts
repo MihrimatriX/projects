@@ -1,9 +1,8 @@
 import http from "http";
-import { BrowserWindow } from "electron";
 import { URL } from "url";
 import crypto from "crypto";
 import path from "path";
-import { app } from "electron";
+import { app, shell } from "electron";
 import { loadSecretMap, saveSecretMap } from "./secretStore";
 
 const REDIRECT_PORT = 9876;
@@ -97,6 +96,12 @@ function pkcePair() {
   return { verifier, challenge };
 }
 
+/** Yarım kalan önceki deneme; yenisi başlarken portu bırakması için iptal edilir. */
+let cancelPending: (() => void) | null = null;
+
+const SIGN_IN_TIMEOUT_MS = 5 * 60 * 1000;
+
+/** Google, gömülü pencerelerden girişi engeller: giriş sistem tarayıcısında yapılır, kod 127.0.0.1'e döner. */
 export async function startGoogleOAuth(
   accountId: string,
   clientId: string,
@@ -104,22 +109,30 @@ export async function startGoogleOAuth(
 ): Promise<{ email: string }> {
   if (!clientId.trim()) throw new Error("Google OAuth Client ID gerekli");
 
+  cancelPending?.();
   const { verifier, challenge } = pkcePair();
+  const state = crypto.randomBytes(16).toString("base64url");
 
   return new Promise((resolve, reject) => {
-    let authWindow: BrowserWindow | null = null;
     let settled = false;
     const finish = (err: unknown, value?: { email: string }) => {
       if (settled) return;
       settled = true;
+      clearTimeout(timer);
+      cancelPending = null;
+      server.close();
       if (err) reject(err);
       else resolve(value!);
     };
 
     const server = http.createServer(async (req, res) => {
       try {
-        if (!req.url?.startsWith("/oauth/callback")) return;
-        const url = new URL(req.url, `http://127.0.0.1:${REDIRECT_PORT}`);
+        const url = new URL(req.url ?? "/", `http://127.0.0.1:${REDIRECT_PORT}`);
+        // Başka bir sayfanın bu adrese yaptığı istek girişi ne tamamlayabilir ne de iptal edebilir.
+        if (url.pathname !== "/oauth/callback" || url.searchParams.get("state") !== state) {
+          res.writeHead(404).end();
+          return;
+        }
         const code = url.searchParams.get("code");
         const err = url.searchParams.get("error");
         if (err || !code) throw new Error(err ?? "OAuth kodu alınamadı");
@@ -160,25 +173,24 @@ export async function startGoogleOAuth(
         saveStore(store);
 
         res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-        res.end("<html><body><h2>Bağlantı başarılı</h2><p>Bu pencereyi kapatabilirsiniz.</p></body></html>");
-        server.close();
-        authWindow?.close();
+        res.end("<html><body><h2>Bağlantı başarılı</h2><p>Bu sekmeyi kapatıp uygulamaya dönebilirsiniz.</p></body></html>");
         finish(null, { email: emailHint ?? "" });
       } catch (e) {
         res.writeHead(400, { "Content-Type": "text/html; charset=utf-8" });
         const msg = (e instanceof Error ? e.message : String(e)).replace(/[<>&"]/g, "");
         res.end(`<pre>${msg}</pre>`);
-        server.close();
-        authWindow?.close();
         finish(e);
       }
     });
 
     server.on("error", (e) => {
-      authWindow?.close();
       finish(new Error(`OAuth yönlendirme portu ${REDIRECT_PORT} açılamadı: ${e.message}`));
     });
-    server.listen(REDIRECT_PORT, "127.0.0.1");
+    const timer = setTimeout(
+      () => finish(new Error("Google girişi zaman aşımına uğradı — tekrar deneyin")),
+      SIGN_IN_TIMEOUT_MS
+    );
+    cancelPending = () => finish(new Error("Google girişi iptal edildi"));
 
     const params = new URLSearchParams({
       client_id: clientId,
@@ -187,24 +199,16 @@ export async function startGoogleOAuth(
       scope: SCOPES,
       access_type: "offline",
       prompt: "consent",
+      state,
       code_challenge: challenge,
       code_challenge_method: "S256",
     });
     if (emailHint) params.set("login_hint", emailHint);
 
-    authWindow = new BrowserWindow({
-      width: 520,
-      height: 720,
-      webPreferences: { nodeIntegration: false, contextIsolation: true },
+    // Tarayıcı, dönüş adresi dinlenmeye başladıktan sonra açılır.
+    server.listen(REDIRECT_PORT, "127.0.0.1", () => {
+      shell.openExternal(`${GOOGLE_AUTH}?${params.toString()}`).catch(finish);
     });
-
-    authWindow.on("closed", () => {
-      authWindow = null;
-      server.close();
-      finish(new Error("Google oturum penceresi kapatıldı — bağlantı tamamlanmadı"));
-    });
-
-    authWindow.loadURL(`${GOOGLE_AUTH}?${params.toString()}`);
   });
 }
 

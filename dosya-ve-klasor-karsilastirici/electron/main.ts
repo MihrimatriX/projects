@@ -27,6 +27,7 @@ import {
   saveSettings,
   type AppSettings,
 } from "./settingsStore";
+import { guardNavigation } from "./navigationGuard";
 import { enforceSingleInstance } from "./singleInstance";
 import { applyConflictResolutions, threeWayMerge } from "./threeWayMerge";
 
@@ -124,6 +125,8 @@ function createWindow() {
     mainWindow = null;
   });
 }
+
+guardNavigation();
 
 ipcMain.handle("dialog:pickFolder", async () => {
   const result = await dialog.showOpenDialog(mainWindow!, { properties: ["openDirectory"] });
